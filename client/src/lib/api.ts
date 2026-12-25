@@ -34,7 +34,6 @@ export class AriaApiClient {
     if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
       return path;
     }
-    // In browser preview mode, relative public assets like /covers/... load directly from Vite public/
     if (typeof window !== 'undefined' && !('__TAURI_INTERNALS__' in window) && path.startsWith('/covers/')) {
       return path;
     }
@@ -81,17 +80,15 @@ export class AriaApiClient {
     }
 
     if (!res.ok) {
-      throw new ApiError(data?.error || `HTTP ${res.status}`, res.status);
+      throw new ApiError(data?.error || `Request failed (HTTP ${res.status})`, res.status);
     }
     return data as T;
   }
 
-  // Server health & info
   public getServerInfo(): Promise<ServerInfo> {
     return this.request<ServerInfo>('/api/info');
   }
 
-  // Auth & OTP
   public sendOtp(channel: 'email' | 'phone', target: string, purpose: 'register' | 'reset' = 'register') {
     return this.request<{ ok: boolean; message: string; expires_in_secs: number; dev_otp?: string }>(
       '/api/auth/send-otp',
@@ -139,7 +136,6 @@ export class AriaApiClient {
     return this.request<User>('/api/auth/me');
   }
 
-  // Presence & Now Playing
   public updateStatus(status: 'online' | 'away' | 'busy' | 'offline') {
     return this.request<User>('/api/presence/status', {
       method: 'PUT',
@@ -154,12 +150,10 @@ export class AriaApiClient {
     });
   }
 
-  // Games (all free)
   public listGames() {
     return this.request<Game[]>('/api/games');
   }
 
-  // Friends
   public listFriends() {
     return this.request<FriendEntry[]>('/api/friends');
   }
@@ -190,7 +184,6 @@ export class AriaApiClient {
     });
   }
 
-  // Admin (Admin only!)
   public adminStats() {
     return this.request<AdminStats>('/api/admin/stats');
   }
@@ -201,9 +194,9 @@ export class AriaApiClient {
 
   public adminCreateGame(payload: {
     title: string;
-    title_fa: string;
+    title_fa?: string;
     description: string;
-    description_fa: string;
+    description_fa?: string;
     genre: string;
     developer: string;
     version: string;

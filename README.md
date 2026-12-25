@@ -1,86 +1,123 @@
-# AriaPlay · آریاپلی — لانچر رایگان بازی شبیه Steam با Rust Tauri + VPS
+# AriaPlay
 
-**آریاپلی (AriaPlay)** یک لانچر بازی دسکتاپ ساده، سریع، شیک و مدرن شبیه Steam است که با **Rust + Tauri v2** ساخته شده و به سرور **VPS اختصاصی خودتان** متصل می‌شود.
+AriaPlay is an English, Steam-like free game launcher built with **Rust + Tauri v2**, **React/Vite/Tailwind**, and a **Rust Axum VPS backend**. It includes authentication, email and phone verification codes, a free game store, a library, friends with live presence, and an administrator panel for publishing game packages.
 
-## ✨ امکانات کامل
+## Features
 
-1. **رابط کاربری ساده، خوشگل و شیک (فارسی RTL + انگلیسی LTR)**
-   - تم تیره شیشه‌ای (Dark Glassmorphism) با فونت فارسی **Vazirmatn**، نوار عنوان اختصاصی بدون فریم و پشتیبانی کامل از فارسی و انگلیسی.
-   - فروشگاه بازی‌های **۱۰۰٪ رایگان** با بنر ویژه، جستجو، فیلتر ژانر و دانلود مستقیم فایل `.exe`.
-2. **سیستم ثبت‌نام و ورود با کد تایید ایمیل و شماره تلفن (OTP)**
-   - ساخت اکانت با نام کاربری، رمز عبور امن (هش **Argon2id**)، **ایمیل + کد تایید ۶ رقمی ایمیل (SMTP)** و **شماره موبایل + کد تایید ۶ رقمی پیامک (SMS)**.
-   - پشتیبانی از پنل‌های پیامکی **کاوه‌نگار (Kavenegar)**، **SMS.ir**، **قاصدک (Ghasedak)** و Webhook دلخواه.
-   - بازیابی رمز عبور با کد تایید ایمیل یا پیامک.
-3. **سیستم دوستان و نمایش زنده «در حال بازی...» (Now Playing)**
-   - جستجو و ارسال/پذیرش درخواست دوستی + دعوت دوست به بازی.
-   - اتصال بلادرنگ از طریق **WebSocket** — به محض اینکه دوستی آنلاین شود یا بازی اجرا کند، نام بازی و زمان بازی جلوی اسمش با نشان سبز زنده نمایش داده می‌شود.
-   - هسته Rust در Tauri به صورت خودکار اجرای فایل `.exe` را ویندوز مدیریت می‌کند و تا وقتی بازی باز است وضعیت «در حال بازی» را روی سرور VPS به‌روز نگه می‌دارد.
-4. **پنل اختصاصی مدیر کل (Admin Only)**
-   - تمام بازی‌های داخل لانچر **رایگان** هستند.
-   - **فقط حساب مدیر (`role = admin`)** به پنل مدیریت دسترسی دارد و می‌تواند بازی جدید اضافه کند، فایل نصبی **`.exe` یا `.zip`** را روی VPS آپلود کند و مدیریت کاربران و نقش‌ها را انجام دهد.
+- **English LTR interface:** a dark glassmorphism UI with Inter fonts, a custom title bar, store, library, friends, settings, and admin views.
+- **Free game catalog:** five starter games with cover art, search, genre filters, details, and direct `.exe` downloads.
+- **Account security:** username/email/phone login, Argon2 password hashing, and six-digit email/SMS verification codes.
+- **Friends and live presence:** friend requests, game invitations, and WebSocket updates for online status and “Now Playing.”
+- **Admin-only publishing:** administrators can create games and upload `.exe`, `.zip`, or `.msi` packages to the VPS.
+- **Windows desktop core:** the Tauri backend downloads, installs, launches, monitors, and uninstalls game executables.
+- **Windows server packaging:** helper scripts for starting `AriaPlay-Server.exe` and opening firewall port 8080.
 
----
-
-## 📁 ساختار پروژه
+## Project structure
 
 ```text
-├── client/                  # اپلیکیشن دسکتاپ Rust Tauri v2 + رابط کاربری React/Vite/Tailwind
-│   ├── src/                 # رابط کاربری شیک (فارسی/انگلیسی، فروشگاه، کتابخانه، دوستان، پنل مدیر)
-│   └── src-tauri/           # هسته Rust Tauri v2 (دانلود EXE، اجرای ویندوز، مانیتور پردازش، پیکربندی VPS)
-├── server/                  # بک‌اند کامل Rust (Axum + SQLite + WebSocket + SMTP + SMS OTP) برای VPS
-├── preview-server/          # سرور پیش‌نمایش زنده برای تست فوری در مرورگر
+├── client/                       # React/Vite/Tailwind frontend
+│   ├── src/                      # English launcher UI and API client
+│   └── src-tauri/                # Rust Tauri v2 desktop core
+├── server/                       # Rust Axum + SQLite + WebSocket VPS backend
+├── preview-server/               # Local API/WebSocket and SPA preview server
+├── server-windows/               # Windows server start/firewall helpers
 ├── github-actions/
-│   └── build-windows.yml    # فایل آماده GitHub Actions برای بیلد خودکار EXE ویندوز (در صورت نیاز به .github/workflows/ کپی کنید)
-├── build-windows.bat        # ساخت فوری فایل EXE روی کامپیوتر ویندوزی با یک کلیک
-└── deploy-vps.sh            # نصب و راه‌اندازی خودکار سرور روی VPS اوبونتو/دبیان
+│   └── build-windows.yml         # Backup copy of the Windows build workflow
+├── .github/workflows/
+│   └── build-windows.yml         # Workflow executed by GitHub Actions
+├── ariaplay-preview.html         # Self-contained interactive HTML preview
+├── build-windows.bat             # One-click Windows client build
+├── build-windows.ps1             # PowerShell Windows client build
+└── deploy-vps.sh                 # Docker-based VPS deployment helper
 ```
 
----
+## Try the preview
 
-## 🚀 ۱. راه‌اندازی سرور روی VPS شخصی
+### Self-contained HTML
 
-وارد VPS اوبونتو یا دبیان خود شوید و پروژه را کلون کنید:
+Open **`ariaplay-preview.html`** directly in a modern browser. The file contains the English interface, logo, and optimized cover images as embedded data, so it does not require a local web server.
+
+### Live application preview
+
+From the repository root:
 
 ```bash
-chmod +x deploy-vps.sh
+npm install --prefix client
+npm run build --prefix client
+npm install --prefix preview-server
+cd preview-server
+PORT=5173 SERVE_CLIENT=true npm start
+```
+
+Then open `http://localhost:5173`. The preview server serves the SPA, API, and WebSocket endpoint together.
+
+Demo accounts:
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Administrator | `admin` | `Admin1234!` |
+| Player | `sara_gamer` | `Player1234!` |
+
+In development mode, `/api/auth/send-otp` returns the verification code as `dev_otp` for local testing. Registration uses the `email_code` and `phone_code` fields.
+
+## Configure the VPS backend
+
+Copy the environment template and set your own secrets:
+
+```bash
+cp server/.env.example server/.env
+```
+
+Important settings include:
+
+- `SMTP_ENABLED=true` plus the SMTP host, user, password, and sender for real email codes.
+- `SMS_PROVIDER=kavenegar`, `smsir`, `ghasedak`, or `webhook`, together with the corresponding provider credentials.
+- `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `JWT_SECRET` for your own deployment.
+- `DEV_MODE=false` after local testing is complete.
+
+You can deploy with Docker Compose:
+
+```bash
 ./deploy-vps.sh
+# or, after configuring server/.env:
+docker compose up -d --build
 ```
 
-سپس فایل `server/.env` را باز کنید و اطلاعات زیر را تنظیم کنید:
-- `SMTP_ENABLED=true` و مشخصات ایمیل خود (مثلاً Gmail App Password یا SMTP دامنه) برای ارسال واقعی **کد ایمیل**.
-- `SMS_PROVIDER=kavenegar` (یا `smsir` / `ghasedak`) و API Key پنل پیامکی خودتان برای ارسال واقعی **کد پیامک**.
-- `ADMIN_USERNAME` و `ADMIN_PASSWORD` مخصوص خودتان برای ورود به پنل مدیریت.
+The default server port is `8080`. Add the VPS address in the launcher under **VPS Settings**, then use **Test VPS Connection**. Do not use the demo administrator password on a public server.
 
-بعد از اجرای سرور، آدرس VPS شما (مثلاً `http://YOUR_VPS_IP:8080` یا دامنه متصل به HTTPS) آماده است — کافیست داخل لانچر در بخش **تنظیمات VPS** وارد کرده و دکمه **«تست اتصال VPS»** را بزنید.
-
----
-
-## 📦 ۲. ساخت و تحویل فایل EXE ویندوز (دو روش ساده)
-
-### روش اول — بیلد خودکار در GitHub Actions (بدون نیاز به نصب هیچ برنامه‌ای، حدود ۳ دقیقه)
-1. فایل آماده `github-actions/build-windows.yml` را در ریپازیتوری گیت‌هاب خود در مسیر `.github/workflows/build-windows.yml` قرار دهید (یا در گیت‌هاب فایل جدید با همین مسیر بسازید و محتوای آن را کپی کنید).
-2. در تب **Actions** وارد **Build AriaPlay Windows EXE (Rust Tauri v2)** شوید و دکمه **Run workflow** را بزنید (یا یک تگ مثل `v0.1.0` بسازید).
-3. ویندوز سرور گیت‌هاب به صورت خودکار Rust + Tauri را کامپایل می‌کند و دو فایل زیر را برای دانلود تحویل می‌دهد:
-   - `AriaPlay_x64-setup.exe` (فایل نصب‌کننده کامل ویندوز)
-   - `AriaPlay-Portable.exe` (فایل اجرایی مستقیم بدون نیاز به نصب)
-
-### روش دوم — ساخت روی کامپیوتر ویندوزی خودتان
-1. [Node.js](https://nodejs.org) و [Rust (rustup)](https://rustup.rs) و Visual Studio C++ Build Tools را نصب کنید.
-2. روی فایل **`build-windows.bat`** دو بار کلیک کنید.
-3. فایل‌های `.exe` ساخته‌شده در پوشه **`dist-windows\`** قرار می‌گیرند.
-
----
-
-## 🧪 ۳. تست پیش‌نمایش زنده (Live Preview)
-
-برای تست فوری رابط کاربری و امکانات در مرورگر:
+To run the backend directly with Rust:
 
 ```bash
-cd client && npm install && npm run build
-cd ../preview-server && npm install
-SERVE_CLIENT=true PORT=5173 npm start
+cd server
+cargo run --release
 ```
 
-حساب‌های آماده برای تست در پیش‌نمایش:
-- **مدیر کل (دسترسی به پنل آپلود بازی و EXE):** نام کاربری `admin` — رمز عبور `Admin1234!`
-- **بازیکن عادی:** نام کاربری `sara_gamer` — رمز عبور `Player1234!`
+## Build Windows `.exe` files
+
+### Option 1: GitHub Actions (recommended)
+
+The workflow is named **Build AriaPlay Windows EXE (Client + Server)** and runs on `windows-latest`.
+
+1. Open the repository on GitHub and go to **Actions**.
+2. Select **Build AriaPlay Windows EXE (Client + Server)**.
+3. Choose **Run workflow** and start it. You can also push a tag beginning with `v`, such as `v0.1.0`, to build and publish a release.
+4. Open the completed workflow run and scroll to **Artifacts**:
+   - **`AriaPlay-Client-Windows-EXE`** — the Tauri client installer/portable executable files.
+   - **`AriaPlay-Server-Windows-EXE`** — `AriaPlay-Server.exe`, the environment template, Windows helper scripts, and `AriaPlay-Server-Windows.zip`.
+5. Download and extract the artifacts you need.
+
+The complete dual-job workflow is included at `github-actions/build-windows.yml`. It must be copied to `.github/workflows/build-windows.yml` and committed for GitHub Actions to recognize it. This PR leaves the existing `.github` workflow unchanged because the current GitHub App cannot update workflow files without `workflows` permission; until that copy is made, only the pre-existing client-only workflow is available and the server artifact is not produced. If your Git integration cannot update `.github/workflows/`, copy the backup file’s contents to that path through the GitHub web interface, commit it, and then run the workflow.
+
+### Option 2: Build on your Windows computer
+
+Install [Node.js](https://nodejs.org), [Rust](https://rustup.rs), and the Visual Studio C++ Build Tools. Then either double-click `build-windows.bat` or run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build-windows.ps1
+```
+
+The resulting files are written to `dist-windows\`.
+
+## Verification
+
+The frontend production build completes with TypeScript checks enabled. The preview API has been exercised for SPA assets, login, OTP registration, admin authorization, game publishing and `.exe` upload/download, friends, and WebSocket presence. Windows executables are compiled by GitHub Actions because the Linux development sandbox does not include a Windows Rust toolchain.

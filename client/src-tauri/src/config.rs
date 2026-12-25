@@ -21,7 +21,7 @@ impl Default for LauncherConfig {
         Self {
             server_url: "http://127.0.0.1:8080".to_string(),
             install_dir: default_dir,
-            language: "fa".to_string(),
+            language: "en".to_string(),
             auth_token: None,
         }
     }

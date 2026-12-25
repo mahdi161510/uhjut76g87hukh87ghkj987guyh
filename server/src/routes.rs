@@ -43,14 +43,14 @@ fn extract_claims(state: &AppState, headers: &HeaderMap) -> Result<Claims, (Stat
     if token.is_empty() {
         return Err((
             StatusCode::UNAUTHORIZED,
-            Json(serde_json::json!({ "error": "توکن احراز هویت یافت نشد (Missing auth token)" })),
+            Json(serde_json::json!({ "error": "Missing authentication token" })),
         ));
     }
 
     verify_jwt(token, &state.config.jwt_secret).ok_or_else(|| {
         (
             StatusCode::UNAUTHORIZED,
-            Json(serde_json::json!({ "error": "نشست شما منقضی شده است، دوباره وارد شوید" })),
+            Json(serde_json::json!({ "error": "Your session has expired. Please sign in again." })),
         )
     })
 }
@@ -60,7 +60,7 @@ fn require_admin(state: &AppState, headers: &HeaderMap) -> Result<Claims, (Statu
     if claims.role != "admin" {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(serde_json::json!({ "error": "فقط مدیر سیستم دسترسی به این بخش دارد (Admin only)" })),
+            Json(serde_json::json!({ "error": "Administrator privileges required for this endpoint." })),
         ));
     }
     Ok(claims)
@@ -88,7 +88,7 @@ pub async fn send_otp(
     if target.is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "ایمیل یا شماره تلفن را وارد کنید" })),
+            Json(serde_json::json!({ "error": "Please enter an email address or phone number." })),
         ));
     }
 
@@ -110,7 +110,7 @@ pub async fn send_otp(
         if exists {
             return Err((
                 StatusCode::CONFLICT,
-                Json(serde_json::json!({ "error": "این ایمیل یا شماره تلفن قبلاً ثبت شده است" })),
+                Json(serde_json::json!({ "error": "This email address or phone number is already registered." })),
             ));
         }
     }
@@ -121,7 +121,7 @@ pub async fn send_otp(
     if let Err(e) = state.db.save_otp(&channel, &target, &code, &purpose, &expires_at) {
         return Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(serde_json::json!({ "error": format!("خطای دیتابیس: {}", e) })),
+            Json(serde_json::json!({ "error": format!("Database error: {}", e) })),
         ));
     }
 
@@ -130,7 +130,7 @@ pub async fn send_otp(
             if !target.contains('@') {
                 return Err((
                     StatusCode::BAD_REQUEST,
-                    Json(serde_json::json!({ "error": "فرمت ایمیل صحیح نیست" })),
+                    Json(serde_json::json!({ "error": "Please enter a valid email address." })),
                 ));
             }
             send_email_otp(&state.config, &target, &code)
@@ -142,7 +142,7 @@ pub async fn send_otp(
             if digits.len() < 8 {
                 return Err((
                     StatusCode::BAD_REQUEST,
-                    Json(serde_json::json!({ "error": "شماره تلفن معتبر وارد کنید (مثلاً 09123456789)" })),
+                    Json(serde_json::json!({ "error": "Please enter a valid phone number." })),
                 ));
             }
             send_phone_otp(&state.config, &target, &code)
@@ -152,19 +152,19 @@ pub async fn send_otp(
         _ => {
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(serde_json::json!({ "error": "کانال نامعتبر است (email یا phone)" })),
+                Json(serde_json::json!({ "error": "Invalid OTP channel. Expected 'email' or 'phone'." })),
             ));
         }
     };
 
     let message = if delivered {
         if channel == "email" {
-            "کد تایید ۶ رقمی به ایمیل شما ارسال شد".to_string()
+            "A 6-digit verification code has been sent to your email.".to_string()
         } else {
-            "کد تایید ۶ رقمی به شماره موبایل شما پیامک شد".to_string()
+            "A 6-digit verification code has been sent via SMS.".to_string()
         }
     } else {
-        "کد تایید در حالت تست/توسعه صادر شد (چاپ شده در لاگ سرور)".to_string()
+        "Verification code issued in development mode.".to_string()
     };
 
     Ok(Json(SendOtpResponse {
@@ -191,13 +191,13 @@ pub async fn register(
     if username.len() < 3 {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "نام کاربری باید حداقل ۳ کاراکتر باشد" })),
+            Json(serde_json::json!({ "error": "Username must be at least 3 characters long." })),
         ));
     }
     if password.len() < 6 {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "رمز عبور باید حداقل ۶ کاراکتر باشد" })),
+            Json(serde_json::json!({ "error": "Password must be at least 6 characters long." })),
         ));
     }
 
@@ -208,7 +208,7 @@ pub async fn register(
     if !email_ok {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "کد تایید ایمیل نامعتبر یا منقضی شده است" })),
+            Json(serde_json::json!({ "error": "Email verification code is invalid or expired." })),
         ));
     }
 
@@ -219,7 +219,7 @@ pub async fn register(
     if !phone_ok {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "کد تایید شماره تلفن نامعتبر یا منقضی شده است" })),
+            Json(serde_json::json!({ "error": "Phone SMS verification code is invalid or expired." })),
         ));
     }
 
@@ -247,7 +247,7 @@ pub async fn register(
         if let Err(e) = res {
             return Err((
                 StatusCode::CONFLICT,
-                Json(serde_json::json!({ "error": format!("نام کاربری، ایمیل یا شماره تکراری است: {}", e) })),
+                Json(serde_json::json!({ "error": format!("Username, email, or phone already exists: {}", e) })),
             ));
         }
     }
@@ -281,7 +281,7 @@ pub async fn login(
         None => {
             return Err((
                 StatusCode::UNAUTHORIZED,
-                Json(serde_json::json!({ "error": "نام کاربری یا رمز عبور اشتباه است" })),
+                Json(serde_json::json!({ "error": "Invalid username or password." })),
             ));
         }
     };
@@ -289,14 +289,14 @@ pub async fn login(
     if banned {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(serde_json::json!({ "error": "حساب کاربری شما توسط مدیر مسدود شده است" })),
+            Json(serde_json::json!({ "error": "Your account has been suspended by an administrator." })),
         ));
     }
 
     if !verify_password(&payload.password, &password_hash) {
         return Err((
             StatusCode::UNAUTHORIZED,
-            Json(serde_json::json!({ "error": "نام کاربری یا رمز عبور اشتباه است" })),
+            Json(serde_json::json!({ "error": "Invalid username or password." })),
         ));
     }
 
@@ -331,7 +331,7 @@ pub async fn reset_password(
     if payload.new_password.len() < 6 {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "رمز عبور جدید باید حداقل ۶ کاراکتر باشد" })),
+            Json(serde_json::json!({ "error": "New password must be at least 6 characters long." })),
         ));
     }
 
@@ -345,7 +345,7 @@ pub async fn reset_password(
     if !ok {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "کد تایید بازیابی رمز نامعتبر یا منقضی شده است" })),
+            Json(serde_json::json!({ "error": "Password reset code is invalid or expired." })),
         ));
     }
 
@@ -373,11 +373,11 @@ pub async fn reset_password(
     if changed == 0 {
         return Err((
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "کاربری با این مشخصات یافت نشد" })),
+            Json(serde_json::json!({ "error": "No user found matching those details." })),
         ));
     }
 
-    Ok(Json(serde_json::json!({ "ok": true, "message": "رمز عبور با موفقیت تغییر کرد" })))
+    Ok(Json(serde_json::json!({ "ok": true, "message": "Password has been updated successfully." })))
 }
 
 pub async fn me(
@@ -394,7 +394,7 @@ pub async fn me(
     user.map(Json).ok_or_else(|| {
         (
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "کاربر یافت نشد" })),
+            Json(serde_json::json!({ "error": "User not found." })),
         )
     })
 }
@@ -493,21 +493,21 @@ pub async fn download_game(
     let (_title, exe_filename, file_path) = row.ok_or_else(|| {
         (
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "بازی یافت نشد" })),
+            Json(serde_json::json!({ "error": "Game not found." })),
         )
     })?;
 
     if file_path.is_empty() {
         return Err((
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "فایل نصبی این بازی هنوز توسط مدیر آپلود نشده است" })),
+            Json(serde_json::json!({ "error": "No executable package has been uploaded for this game yet." })),
         ));
     }
 
     let bytes = fs::read(&file_path).await.map_err(|_| {
         (
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "فایل در سرور یافت نشد" })),
+            Json(serde_json::json!({ "error": "Executable file not found on server." })),
         )
     })?;
 
@@ -562,7 +562,7 @@ pub async fn send_friend_request(
     if target.is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "نام کاربری یا ایمیل دوست را وارد کنید" })),
+            Json(serde_json::json!({ "error": "Please enter a username or email address." })),
         ));
     }
 
@@ -575,14 +575,14 @@ pub async fn send_friend_request(
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
-                Json(serde_json::json!({ "error": "کاربری با این مشخصات پیدا نشد" })),
+                Json(serde_json::json!({ "error": "No user found matching that username, email, or phone." })),
             )
         })?;
 
     if target_user.id == claims.sub {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "نمی‌توانید خودتان را اضافه کنید!" })),
+            Json(serde_json::json!({ "error": "You cannot add yourself as a friend." })),
         ));
     }
 
@@ -600,7 +600,7 @@ pub async fn send_friend_request(
         if st == "accepted" {
             return Err((
                 StatusCode::CONFLICT,
-                Json(serde_json::json!({ "error": "این کاربر هم‌اکنون در لیست دوستان شماست" })),
+                Json(serde_json::json!({ "error": "This player is already in your friends list." })),
             ));
         }
         if req_id != claims.sub && st == "pending" {
@@ -609,11 +609,11 @@ pub async fn send_friend_request(
                 params![&claims.sub, &target_user.id],
             )
             .ok();
-            return Ok(Json(serde_json::json!({ "ok": true, "message": "درخواست دوستی متقابل تایید شد" })));
+            return Ok(Json(serde_json::json!({ "ok": true, "message": "Friend request accepted." })));
         }
         return Err((
             StatusCode::CONFLICT,
-            Json(serde_json::json!({ "error": "درخواست دوستی قبلاً ارسال شده است" })),
+            Json(serde_json::json!({ "error": "A friend request has already been sent to this player." })),
         ));
     }
 
@@ -630,7 +630,7 @@ pub async fn send_friend_request(
         state.hub.broadcast(WsServerMessage::FriendRequest { from_user: me });
     }
 
-    Ok(Json(serde_json::json!({ "ok": true, "message": "درخواست دوستی با موفقیت ارسال شد" })))
+    Ok(Json(serde_json::json!({ "ok": true, "message": "Friend request sent successfully." })))
 }
 
 pub async fn accept_friend_request(
@@ -649,7 +649,7 @@ pub async fn accept_friend_request(
     if updated == 0 {
         return Err((
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "درخواست دوستی یافت نشد" })),
+            Json(serde_json::json!({ "error": "Friend request not found." })),
         ));
     }
     Ok(Json(serde_json::json!({ "ok": true })))
@@ -682,7 +682,7 @@ pub async fn invite_friend(
         game_id: payload.game_id,
         game_title: payload.game_title,
     });
-    Ok(Json(serde_json::json!({ "ok": true, "message": "دعوت بازی ارسال شد" })))
+    Ok(Json(serde_json::json!({ "ok": true, "message": "Game invite sent." })))
 }
 
 // ==================== ADMIN ENDPOINTS (ADMIN ONLY) ====================
@@ -732,7 +732,7 @@ pub async fn admin_create_game(
     if payload.title.trim().is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "عنوان بازی الزامی است" })),
+            Json(serde_json::json!({ "error": "Game title is required." })),
         ));
     }
 
@@ -859,7 +859,7 @@ pub async fn admin_update_game(
     found.map(Json).ok_or_else(|| {
         (
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "بازی یافت نشد" })),
+            Json(serde_json::json!({ "error": "Game not found." })),
         )
     })
 }
@@ -907,16 +907,16 @@ pub async fn admin_upload_game_exe(
         if ext != "exe" && ext != "zip" && ext != "msi" {
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(serde_json::json!({ "error": "فقط فایل‌های exe، zip یا msi مجاز هستند" })),
+                Json(serde_json::json!({ "error": "Only .exe, .zip, or .msi files are allowed." })),
             ));
         }
 
         detected_type = ext.clone();
-        let dest_path = format!("{}/{}.{}", state.config.uploads_dir, game_id, ext);
+        let dest_path = std::path::Path::new(&state.config.uploads_dir).join(format!("{}.{}", game_id, ext)).to_string_lossy().to_string();
         let data = field.bytes().await.map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(serde_json::json!({ "error": format!("خطای آپلود: {}", e) })),
+                Json(serde_json::json!({ "error": format!("Upload error: {}", e) })),
             )
         })?;
 
@@ -934,7 +934,7 @@ pub async fn admin_upload_game_exe(
     if saved_path.is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "هیچ فایلی ارسال نشد" })),
+            Json(serde_json::json!({ "error": "No file was uploaded." })),
         ));
     }
 
@@ -956,7 +956,7 @@ pub async fn admin_upload_game_exe(
     found.map(Json).ok_or_else(|| {
         (
             StatusCode::NOT_FOUND,
-            Json(serde_json::json!({ "error": "بازی یافت نشد" })),
+            Json(serde_json::json!({ "error": "Game not found." })),
         )
     })
 }
@@ -1011,7 +1011,7 @@ pub async fn admin_set_role(
     if user_id == admin.sub {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "نمی‌توانید نقش خودتان را تغییر دهید" })),
+            Json(serde_json::json!({ "error": "You cannot change your own administrator role." })),
         ));
     }
     let role = if payload.role == "admin" { "admin" } else { "user" };

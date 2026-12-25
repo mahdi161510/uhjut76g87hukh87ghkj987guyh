@@ -55,7 +55,7 @@ async fn test_vps_connection(server_url: String) -> ServerHealthResult {
             let body: serde_json::Value = resp.json().await.unwrap_or_default();
             ServerHealthResult {
                 ok: true,
-                message: "متصل به سرور VPS".to_string(),
+                message: "Connected to VPS server".to_string(),
                 version: body
                     .get("version")
                     .and_then(|v| v.as_str())
@@ -68,13 +68,13 @@ async fn test_vps_connection(server_url: String) -> ServerHealthResult {
         }
         Ok(resp) => ServerHealthResult {
             ok: false,
-            message: format!("پاسخ نامعتبر از سرور (HTTP {})", resp.status()),
+            message: format!("Unexpected response from server (HTTP {})", resp.status()),
             version: None,
             online_users: None,
         },
         Err(e) => ServerHealthResult {
             ok: false,
-            message: format!("خطا در اتصال به VPS: {}", e),
+            message: format!("Failed to connect to VPS: {}", e),
             version: None,
             online_users: None,
         },

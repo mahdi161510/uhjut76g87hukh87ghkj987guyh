@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Users, X, Settings } from 'lucide-react';
+import { Users, X } from 'lucide-react';
 import {
   ActiveTab,
   FriendEntry,
   Game,
-  Language,
   LauncherConfig,
   LocalGameState,
   ServerInfo,
@@ -12,7 +11,6 @@ import {
   User,
   UserStatus,
 } from './types';
-import { t } from './i18n';
 import { AriaApiClient } from './lib/api';
 import {
   downloadGamePackage,
@@ -38,11 +36,9 @@ export default function App() {
   const [config, setConfig] = useState<LauncherConfig>({
     server_url: typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:8080',
     install_dir: 'C:\\AriaPlay\\Games',
-    language: 'fa',
     auth_token: null,
   });
   const [configLoaded, setConfigLoaded] = useState(false);
-  const [lang, setLang] = useState<Language>('fa');
 
   const [serverOnline, setServerOnline] = useState(false);
   const [serverInfo, setServerInfo] = useState<ServerInfo | null>(null);
@@ -71,13 +67,11 @@ export default function App() {
   const activePlayTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const api = useMemo(() => new AriaApiClient(config.server_url, token), [config.server_url, token]);
-  const tr = t(lang);
 
-  // Sync document direction (RTL Persian <-> LTR English)
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
-  }, [lang]);
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+  }, []);
 
   const notify = useCallback((type: ToastMessage['type'], title: string, subtitle?: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -91,11 +85,9 @@ export default function App() {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
-  // Load launcher config from Tauri or localStorage
   useEffect(() => {
     loadLauncherConfig().then((cfg) => {
       setConfig(cfg);
-      setLang(cfg.language || 'fa');
       if (cfg.auth_token && !localStorage.getItem('ariaplay_token')) {
         setToken(cfg.auth_token);
       }
@@ -103,12 +95,10 @@ export default function App() {
     });
   }, []);
 
-  // Persist local library metadata
   useEffect(() => {
     localStorage.setItem('ariaplay_library', JSON.stringify(localGames));
   }, [localGames]);
 
-  // Fetch server info & games
   const refreshServerAndGames = useCallback(async () => {
     try {
       const info = await api.getServerInfo();
@@ -128,7 +118,6 @@ export default function App() {
     return () => clearInterval(interval);
   }, [configLoaded, refreshServerAndGames]);
 
-  // Fetch user profile when token exists
   useEffect(() => {
     if (!configLoaded) return;
     if (!token) {
@@ -155,7 +144,7 @@ export default function App() {
       const list = await api.listFriends();
       setFriends(list);
     } catch {
-      // ignore transient error
+      // ignore
     }
   }, [api, token]);
 
@@ -165,7 +154,6 @@ export default function App() {
     }
   }, [user?.id, refreshFriends]);
 
-  // Real-time WebSocket connection for live friends & "Now Playing" presence!
   useEffect(() => {
     if (!user || !token) {
       if (wsRef.current) {
@@ -204,31 +192,18 @@ export default function App() {
                     : entry
                 )
               );
-              setServerInfo((prev) => (prev ? { ...prev } : prev));
             } else if (msg.type === 'friend_request') {
-              notify(
-                'info',
-                lang === 'fa' ? 'درخواست دوستی جدید!' : 'New Friend Request!',
-                lang === 'fa'
-                  ? `${msg.from_user?.username} برایت درخواست دوستی فرستاد`
-                  : `${msg.from_user?.username} sent you a friend request`
-              );
+              notify('info', 'New Friend Request', `${msg.from_user?.username} sent you a friend request.`);
               refreshFriends();
             } else if (msg.type === 'game_invite') {
               if (msg.from_user_id !== user.id) {
-                notify(
-                  'invite',
-                  lang === 'fa'
-                    ? `${msg.from_username} تو را به بازی دعوت کرد!`
-                    : `${msg.from_username} invited you to play!`,
-                  msg.game_title
-                );
+                notify('invite', `${msg.from_username} invited you to play!`, msg.game_title);
               }
             } else if (msg.type === 'game_updated') {
               refreshServerAndGames();
             }
           } catch {
-            // ignore malformed frame
+            // ignore malformed message
           }
         };
 
@@ -254,9 +229,8 @@ export default function App() {
         wsRef.current = null;
       }
     };
-  }, [api, user?.id, token, lang, notify, refreshFriends, refreshServerAndGames]);
+  }, [api, user?.id, token, notify, refreshFriends, refreshServerAndGames]);
 
-  // Tauri native events: download progress & process exited
   useEffect(() => {
     let unlistenDl: (() => void) | null = null;
     let unlistenStop: (() => void) | null = null;
@@ -272,7 +246,7 @@ export default function App() {
         },
       }));
       if (ev.error) {
-        notify('error', lang === 'fa' ? 'خطا در دانلود بازی' : 'Download Error', ev.error);
+        notify('error', 'Download Failed', ev.error);
       }
     }).then((fn) => (unlistenDl = fn));
 
@@ -299,9 +273,8 @@ export default function App() {
       unlistenDl?.();
       unlistenStop?.();
     };
-  }, [api, lang, notify, user?.id]);
+  }, [api, notify, user?.id]);
 
-  // Track active playing elapsed timer
   const activePlayingGame = useMemo(
     () => games.find((g) => localGames[g.id]?.playing) || null,
     [games, localGames]
@@ -328,7 +301,6 @@ export default function App() {
     };
   }, [activePlayingGame?.id]);
 
-  // Auth callbacks
   const handleAuthSuccess = async (newToken: string, newUser: User) => {
     setToken(newToken);
     localStorage.setItem('ariaplay_token', newToken);
@@ -339,12 +311,10 @@ export default function App() {
     await saveLauncherConfig(nextCfg);
     notify(
       'success',
-      lang === 'fa' ? `خوش اومدی ${newUser.username}!` : `Welcome, ${newUser.username}!`,
+      `Welcome back, ${newUser.username}`,
       newUser.role === 'admin'
-        ? lang === 'fa'
-          ? 'دسترسی مدیر کل فعال است — می‌توانید بازی و فایل EXE اضافه کنید'
-          : 'Admin Studio is unlocked!'
-        : undefined
+        ? 'Administrator privileges active — Admin Studio unlocked.'
+        : 'Connected to AriaPlay VPS.'
     );
   };
 
@@ -362,22 +332,10 @@ export default function App() {
     await saveLauncherConfig(nextCfg);
   };
 
-  const handleToggleLang = async () => {
-    const nextLang: Language = lang === 'fa' ? 'en' : 'fa';
-    setLang(nextLang);
-    const nextCfg = { ...config, language: nextLang };
-    setConfig(nextCfg);
-    await saveLauncherConfig(nextCfg);
-  };
-
   const handleSaveSettings = async (nextCfg: LauncherConfig) => {
     setConfig(nextCfg);
     await saveLauncherConfig(nextCfg);
-    notify(
-      'success',
-      lang === 'fa' ? 'تنظیمات VPS ذخیره شد' : 'VPS settings saved',
-      nextCfg.server_url
-    );
+    notify('success', 'Settings Saved', `VPS Endpoint: ${nextCfg.server_url}`);
   };
 
   const handleChangeStatus = async (status: UserStatus) => {
@@ -389,9 +347,7 @@ export default function App() {
     }
   };
 
-  // Install & Play Free Game (with live Now Playing presence!)
   const startPlayingSession = async (game: Game, exePath: string) => {
-    // Stop any previously playing local game
     setLocalGames((prev) => {
       const next = { ...prev };
       Object.keys(next).forEach((id) => {
@@ -419,25 +375,18 @@ export default function App() {
     try {
       await launchGameBinary(game, exePath);
     } catch (err: any) {
-      notify('error', lang === 'fa' ? 'خطا در اجرای فایل EXE' : 'Failed to launch EXE', err.message);
+      notify('error', 'Failed to Launch Executable', err.message);
       return;
     }
 
     if (user) {
-      const title = lang === 'fa' && game.title_fa ? game.title_fa : game.title;
       api
-        .updatePlaying(game.id, title)
+        .updatePlaying(game.id, game.title)
         .then((u) => setUser(u))
         .catch(() => {});
     }
 
-    notify(
-      'success',
-      lang === 'fa' ? `در حال اجرای ${lang === 'fa' ? game.title_fa : game.title}` : `Now playing ${game.title}`,
-      lang === 'fa'
-        ? 'وضعیت «در حال بازی» برای دوستانت آنلاین نمایش داده می‌شود'
-        : 'Friends can now see your live In-Game status!'
-    );
+    notify('success', `Now Playing ${game.title}`, 'Live In-Game status is visible to your friends.');
   };
 
   const handleInstallAndPlay = async (game: Game) => {
@@ -453,9 +402,8 @@ export default function App() {
     try {
       const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
       if (!inTauri) {
-        // Smooth realistic progress in web preview
-        for (const pct of [22, 48, 76, 100]) {
-          await new Promise((r) => setTimeout(r, 150));
+        for (const pct of [24, 52, 80, 100]) {
+          await new Promise((r) => setTimeout(r, 140));
           setLocalGames((prev) => ({
             ...prev,
             [game.id]: {
@@ -477,7 +425,7 @@ export default function App() {
           downloadProgress: undefined,
         },
       }));
-      notify('error', lang === 'fa' ? 'خطا در نصب بازی' : 'Install failed', err.message);
+      notify('error', 'Installation Failed', err.message);
     }
   };
 
@@ -504,10 +452,7 @@ export default function App() {
     if (user) {
       api.updatePlaying(null, null).then((u) => setUser(u)).catch(() => {});
     }
-    notify(
-      'info',
-      lang === 'fa' ? `بازی ${lang === 'fa' ? game.title_fa : game.title} متوقف شد` : `Stopped ${game.title}`
-    );
+    notify('info', `Stopped ${game.title}`);
   };
 
   const handleUninstall = async (game: Game) => {
@@ -521,13 +466,12 @@ export default function App() {
         delete next[game.id];
         return next;
       });
-      notify('info', lang === 'fa' ? 'بازی از سیستم حذف شد' : 'Game uninstalled');
+      notify('info', 'Game Uninstalled', `${game.title} removed from local library.`);
     } catch (err: any) {
       notify('error', err.message);
     }
   };
 
-  // Friends handlers
   const handleSendFriendRequest = async (target: string) => {
     try {
       const res = await api.sendFriendRequest(target);
@@ -541,7 +485,7 @@ export default function App() {
   const handleAcceptFriend = async (id: string) => {
     try {
       await api.acceptFriendRequest(id);
-      notify('success', lang === 'fa' ? 'درخواست دوستی پذیرفته شد' : 'Friend request accepted');
+      notify('success', 'Friend Request Accepted');
       await refreshFriends();
     } catch (err: any) {
       notify('error', err.message);
@@ -559,15 +503,22 @@ export default function App() {
 
   const handleInviteFriend = async (friendId: string, game: Game) => {
     try {
-      await api.inviteFriend(friendId, game.id, lang === 'fa' ? game.title_fa : game.title);
-      notify('success', lang === 'fa' ? 'دعوت به بازی ارسال شد!' : 'Game invite sent!');
+      await api.inviteFriend(friendId, game.id, game.title);
+      notify('success', 'Game Invite Sent', `Invited friend to play ${game.title}.`);
     } catch (err: any) {
       notify('error', err.message);
     }
   };
 
+  const installedCount = useMemo(
+    () => Object.values(localGames).filter((g) => g.installed || g.playing).length,
+    [localGames]
+  );
   const onlineFriendsCount = useMemo(
-    () => friends.filter((f) => f.status === 'accepted' && (f.user.status !== 'offline' || f.user.current_game_title)).length,
+    () =>
+      friends.filter(
+        (f) => f.status === 'accepted' && (f.user.status !== 'offline' || f.user.current_game_title)
+      ).length,
     [friends]
   );
   const pendingRequestsCount = useMemo(
@@ -576,36 +527,26 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#050811] text-slate-100 overflow-hidden relative">
-      {/* Subtle ambient background gradient */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.09),transparent_45%),radial-gradient(ellipse_at_bottom_left,rgba(99,102,241,0.09),transparent_45%)]" />
+    <div className="h-screen w-screen flex flex-col bg-[#060911] text-slate-100 overflow-hidden relative">
+      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_left,rgba(56,189,248,0.09),transparent_45%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.09),transparent_45%)]" />
 
       <TitleBar
-        lang={lang}
-        onToggleLang={handleToggleLang}
         serverOnline={serverOnline}
         serverInfo={serverInfo}
         user={user}
-        isPlayingTitle={
-          activePlayingGame ? (lang === 'fa' && activePlayingGame.title_fa ? activePlayingGame.title_fa : activePlayingGame.title) : null
-        }
+        isPlayingTitle={activePlayingGame ? activePlayingGame.title : null}
         apiBaseUrl={config.server_url}
       />
 
       {!user ? (
-        <AuthScreen
-          api={api}
-          lang={lang}
-          serverInfo={serverInfo}
-          onSuccess={handleAuthSuccess}
-        />
+        <AuthScreen api={api} serverInfo={serverInfo} onSuccess={handleAuthSuccess} />
       ) : (
         <div className="flex-1 flex min-h-0 relative z-10">
           <Sidebar
-            lang={lang}
             activeTab={activeTab}
             onSelectTab={setActiveTab}
             user={user}
+            installedCount={installedCount}
             onlineFriendsCount={onlineFriendsCount}
             pendingRequestsCount={pendingRequestsCount}
             onChangeStatus={handleChangeStatus}
@@ -613,11 +554,9 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          {/* Main scrollable content area */}
           <main className="flex-1 min-w-0 overflow-y-auto p-5 lg:p-6">
             {activeTab === 'store' && (
               <StoreView
-                lang={lang}
                 games={games}
                 localGames={localGames}
                 api={api}
@@ -632,7 +571,6 @@ export default function App() {
 
             {activeTab === 'library' && (
               <LibraryView
-                lang={lang}
                 games={games}
                 localGames={localGames}
                 api={api}
@@ -645,7 +583,6 @@ export default function App() {
 
             {activeTab === 'friends' && (
               <FriendsPanel
-                lang={lang}
                 friends={friends}
                 currentUser={user}
                 activePlayingGame={activePlayingGame}
@@ -659,7 +596,6 @@ export default function App() {
 
             {activeTab === 'admin' && (
               <AdminPanel
-                lang={lang}
                 api={api}
                 currentUser={user}
                 games={games}
@@ -669,9 +605,8 @@ export default function App() {
             )}
           </main>
 
-          {/* Optional Steam-style Collapsible Friends Dock on Store & Library */}
           {showFriendsDock && (activeTab === 'store' || activeTab === 'library') && (
-            <aside className="w-[300px] shrink-0 border-s border-white/[0.07] bg-[#070c17]/92 backdrop-blur-xl p-3.5 overflow-y-auto">
+            <aside className="w-[300px] shrink-0 border-l border-white/[0.07] bg-[#070c17]/92 backdrop-blur-xl p-3.5 overflow-y-auto">
               <div className="flex justify-end mb-1">
                 <button
                   onClick={() => setShowFriendsDock(false)}
@@ -681,7 +616,6 @@ export default function App() {
                 </button>
               </div>
               <FriendsPanel
-                lang={lang}
                 friends={friends}
                 currentUser={user}
                 activePlayingGame={activePlayingGame}
@@ -695,15 +629,14 @@ export default function App() {
             </aside>
           )}
 
-          {/* Floating Steam-style Friends Dock toggle when on Store/Library */}
           {!showFriendsDock && (activeTab === 'store' || activeTab === 'library') && (
             <button
               onClick={() => setShowFriendsDock(true)}
-              className="fixed bottom-5 start-[248px] z-30 px-3.5 py-2 rounded-2xl glass-panel hover:border-cyan-400/40 text-xs font-semibold text-slate-200 flex items-center gap-2 shadow-xl transition"
+              className="fixed bottom-5 left-[254px] z-30 px-4 py-2.5 rounded-2xl glass-panel hover:border-cyan-400/45 text-xs font-semibold text-slate-200 flex items-center gap-2.5 shadow-xl transition"
             >
               <Users className="w-4 h-4 text-emerald-400" />
-              <span>{tr.friendsDockTitle}</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+              <span>Friends & Activity</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold tabular-nums">
                 {onlineFriendsCount}
               </span>
             </button>
@@ -711,10 +644,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Modals */}
       {showSettings && (
         <SettingsModal
-          lang={lang}
           config={config}
           serverInfo={serverInfo}
           onClose={() => setShowSettings(false)}
@@ -724,7 +655,6 @@ export default function App() {
 
       {selectedGame && (
         <GameDetailsModal
-          lang={lang}
           game={selectedGame}
           localState={localGames[selectedGame.id]}
           api={api}

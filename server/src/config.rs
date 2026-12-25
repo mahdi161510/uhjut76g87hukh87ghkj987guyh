@@ -57,7 +57,7 @@ impl Config {
             admin_username: env::var("ADMIN_USERNAME").unwrap_or_else(|_| "admin".to_string()),
             admin_email: env::var("ADMIN_EMAIL").unwrap_or_else(|_| "admin@ariaplay.local".to_string()),
             admin_password: env::var("ADMIN_PASSWORD").unwrap_or_else(|_| "Admin1234!".to_string()),
-            admin_phone: env::var("ADMIN_PHONE").unwrap_or_else(|_| "09120000000".to_string()),
+            admin_phone: env::var("ADMIN_PHONE").unwrap_or_else(|_| "+15550192834".to_string()),
             smtp_enabled: env::var("SMTP_ENABLED")
                 .map(|v| v == "true" || v == "1")
                 .unwrap_or(false),

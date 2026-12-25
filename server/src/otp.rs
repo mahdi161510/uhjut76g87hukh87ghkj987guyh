@@ -23,15 +23,15 @@ pub async fn send_email_otp(config: &Config, to_email: &str, code: &str) -> Resu
 
     let html_body = format!(
         r#"<!DOCTYPE html>
-<html dir="rtl" lang="fa">
-<body style="margin:0;padding:24px;background:#070b14;font-family:Tahoma,Arial,sans-serif;color:#e2e8f0;">
-  <div style="max-width:480px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:32px;text-align:center;">
-    <h1 style="color:#38bdf8;margin:0 0 8px;font-size:24px;">AriaPlay · آریاپلی</h1>
-    <p style="color:#94a3b8;margin:0 0 24px;font-size:14px;">کد تایید ایمیل شما برای ساخت اکانت در لانچر بازی</p>
-    <div style="background:#020617;border:1px solid #38bdf8;border-radius:12px;padding:18px;margin:16px 0;">
-      <span style="font-size:36px;letter-spacing:10px;font-weight:bold;color:#22d3ee;">{}</span>
+<html lang="en">
+<body style="margin:0;padding:28px;background:#060911;font-family:Inter,Segoe UI,Arial,sans-serif;color:#e2e8f0;">
+  <div style="max-width:480px;margin:0 auto;background:#0d1526;border:1px solid #1e293b;border-radius:18px;padding:34px;text-align:center;">
+    <h1 style="color:#38bdf8;margin:0 0 6px;font-size:24px;letter-spacing:-0.5px;">AriaPlay Launcher</h1>
+    <p style="color:#94a3b8;margin:0 0 24px;font-size:14px;">Your email verification code for AriaPlay</p>
+    <div style="background:#040712;border:1px solid #38bdf8;border-radius:12px;padding:18px;margin:16px 0;">
+      <span style="font-size:36px;letter-spacing:10px;font-weight:800;color:#22d3ee;">{}</span>
     </div>
-    <p style="color:#94a3b8;font-size:12px;">این کد تا ۵ دقیقه معتبر است. اگر شما درخواست نداده‌اید، این پیام را نادیده بگیرید.</p>
+    <p style="color:#64748b;font-size:12px;margin:0;">This code expires in 5 minutes. If you did not request this code, you can safely ignore this email.</p>
   </div>
 </body>
 </html>"#,
@@ -47,7 +47,7 @@ pub async fn send_email_otp(config: &Config, to_email: &str, code: &str) -> Resu
         .to(to_email
             .parse()
             .map_err(|e| anyhow::anyhow!("Invalid recipient email: {}", e))?)
-        .subject(format!("کد تایید آریاپلی: {}", code))
+        .subject(format!("AriaPlay Verification Code: {}", code))
         .header(ContentType::TEXT_HTML)
         .body(html_body)?;
 
@@ -65,7 +65,7 @@ pub async fn send_email_otp(config: &Config, to_email: &str, code: &str) -> Resu
 }
 
 pub async fn send_phone_otp(config: &Config, to_phone: &str, code: &str) -> Result<bool> {
-    let text_msg = format!("کد تایید شما در آریاپلی: {}", code);
+    let text_msg = format!("Your AriaPlay verification code is: {}", code);
 
     match config.sms_provider.as_str() {
         "kavenegar" if !config.kavenegar_api_key.is_empty() => {

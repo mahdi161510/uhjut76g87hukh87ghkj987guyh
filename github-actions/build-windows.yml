@@ -1,4 +1,4 @@
-name: Build AriaPlay Windows EXE (Rust Tauri v2)
+name: Build AriaPlay Windows EXE (Client + Server)
 
 on:
   workflow_dispatch:
@@ -10,7 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
+  build-client:
+    name: Build AriaPlay Client EXE (Rust Tauri v2)
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -28,7 +29,7 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Rust cache
+      - name: Rust cache (Client)
         uses: swatinem/rust-cache@v2
         with:
           workspaces: client/src-tauri -> target
@@ -37,7 +38,7 @@ jobs:
         working-directory: client
         run: npm ci
 
-      - name: Build Tauri Windows EXE (Manual Run - Artifacts)
+      - name: Build Tauri Windows Client (Artifacts)
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: tauri-apps/tauri-action@v0
         env:
@@ -45,7 +46,7 @@ jobs:
         with:
           projectPath: client
 
-      - name: Build & Publish GitHub Release (On Tag v*)
+      - name: Build & Publish Client Release (On Tag v*)
         if: startsWith(github.ref, 'refs/tags/')
         uses: tauri-apps/tauri-action@v0
         env:
@@ -55,23 +56,72 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'AriaPlay Launcher ${{ github.ref_name }}'
           releaseBody: |
-            نسخه رسمی لانچر ویندوز **AriaPlay (آریاپلی)** ساخته‌شده با Rust + Tauri v2.
-            - فایل نصب‌کننده: `AriaPlay_x64-setup.exe`
-            - فایل اجرایی مستقیم: `AriaPlay-Portable.exe`
+            Official Windows builds for **AriaPlay Launcher** (Rust + Tauri v2 + Rust Axum VPS Server).
+            - **Client Installer:** `AriaPlay_x64-setup.exe`
+            - **Client Portable:** `AriaPlay-Client-Portable.exe`
+            - **Dedicated Server:** `AriaPlay-Server-Windows.zip` (contains `AriaPlay-Server.exe`, `Start-AriaPlay-Server.bat`, `Open-Port-8080-Firewall.bat`)
           releaseDraft: false
           prerelease: false
 
-      - name: Collect standalone EXE & NSIS installer into dist-windows
+      - name: Collect Client EXE files
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist-windows | Out-Null
-          Get-ChildItem -Path client/src-tauri/target/release/bundle/nsis/*.exe -ErrorAction SilentlyContinue | Copy-Item -Destination dist-windows/
-          Get-ChildItem -Path client/src-tauri/target/release/AriaPlay.exe -ErrorAction SilentlyContinue | Copy-Item -Destination dist-windows/AriaPlay-Portable.exe
-          Get-ChildItem -Path dist-windows
+          New-Item -ItemType Directory -Force -Path dist-client | Out-Null
+          Get-ChildItem -Path client/src-tauri/target/release/bundle/nsis/*.exe -ErrorAction SilentlyContinue | Copy-Item -Destination dist-client/
+          Get-ChildItem -Path client/src-tauri/target/release/AriaPlay.exe -ErrorAction SilentlyContinue | Copy-Item -Destination dist-client/AriaPlay-Client-Portable.exe
+          Get-ChildItem -Path dist-client
 
-      - name: Upload Windows EXE Artifacts
+      - name: Upload Client Windows EXE Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AriaPlay-Windows-EXE
-          path: dist-windows/*
+          name: AriaPlay-Client-Windows-EXE
+          path: dist-client/*
           if-no-files-found: error
+
+  build-server:
+    name: Build AriaPlay Server EXE (Rust Axum VPS)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust (stable MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust cache (Server)
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: server -> target
+
+      - name: Compile AriaPlay Server EXE
+        run: cargo build --release --manifest-path server/Cargo.toml
+
+      - name: Package Server Windows Bundle (AriaPlay-Server.exe)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-server | Out-Null
+          Copy-Item -Path server/target/release/ariaplay-server.exe -Destination dist-server/AriaPlay-Server.exe
+          Copy-Item -Path server/.env.example -Destination dist-server/.env.example
+          Copy-Item -Path server-windows/Start-AriaPlay-Server.bat -Destination dist-server/
+          Copy-Item -Path server-windows/Open-Port-8080-Firewall.bat -Destination dist-server/
+          Copy-Item -Path server-windows/SERVER-README.txt -Destination dist-server/
+          Compress-Archive -Path 'dist-server/AriaPlay-Server.exe', 'dist-server/.env.example', 'dist-server/Start-AriaPlay-Server.bat', 'dist-server/Open-Port-8080-Firewall.bat', 'dist-server/SERVER-README.txt' -DestinationPath 'AriaPlay-Server-Windows.zip' -Force
+          Copy-Item -Path 'AriaPlay-Server-Windows.zip' -Destination 'dist-server/'
+          Get-ChildItem -Path dist-server
+
+      - name: Upload Server Windows EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AriaPlay-Server-Windows-EXE
+          path: dist-server/*
+          if-no-files-found: error
+
+      - name: Upload Server Bundle to GitHub Release (On Tag v*)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-server/AriaPlay-Server-Windows.zip
+            dist-server/AriaPlay-Server.exe

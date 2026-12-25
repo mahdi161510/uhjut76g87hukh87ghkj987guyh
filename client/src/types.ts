@@ -1,5 +1,3 @@
-export type Language = 'fa' | 'en';
-
 export type UserRole = 'user' | 'admin';
 export type UserStatus = 'online' | 'away' | 'busy' | 'offline';
 
@@ -47,7 +45,7 @@ export interface LocalGameState {
   gameId: string;
   installed: boolean;
   exePath?: string;
-  downloadProgress?: number; // 0..100
+  downloadProgress?: number;
   downloading?: boolean;
   playtimeMinutes: number;
   lastPlayedAt?: string;
@@ -95,6 +93,5 @@ export type ActiveTab = 'store' | 'library' | 'friends' | 'admin';
 export interface LauncherConfig {
   server_url: string;
   install_dir: string;
-  language: Language;
   auth_token: string | null;
 }

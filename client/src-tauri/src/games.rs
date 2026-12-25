@@ -192,14 +192,14 @@ pub fn launch_game_executable(
 ) -> Result<u32, String> {
     let path = PathBuf::from(&exe_path);
     if !path.exists() {
-        return Err(format!("فایل اجرایی پیدا نشد: {}", exe_path));
+        return Err(format!("Executable file not found: {}", exe_path));
     }
 
     let working_dir = path.parent().unwrap_or_else(|| Path::new("."));
     let child: Child = Command::new(&path)
         .current_dir(working_dir)
         .spawn()
-        .map_err(|e| format!("خطا در اجرای فایل EXE: {}", e))?;
+        .map_err(|e| format!("Failed to launch EXE file: {}", e))?;
 
     let pid = child.id();
     {
