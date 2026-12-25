@@ -7,7 +7,6 @@ export function isTauriEnv(): boolean {
 const DEFAULT_BROWSER_CONFIG: LauncherConfig = {
   server_url: typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:8080',
   install_dir: 'C:\\AriaPlay\\Games',
-  language: 'fa',
   auth_token: null,
 };
 
@@ -15,7 +14,12 @@ export async function loadLauncherConfig(): Promise<LauncherConfig> {
   if (isTauriEnv()) {
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      return await invoke<LauncherConfig>('get_launcher_config');
+      const cfg = await invoke<Partial<LauncherConfig>>('get_launcher_config');
+      return {
+        server_url: cfg.server_url || 'http://127.0.0.1:8080',
+        install_dir: cfg.install_dir || 'C:\\AriaPlay\\Games',
+        auth_token: cfg.auth_token ?? null,
+      };
     } catch {
       return DEFAULT_BROWSER_CONFIG;
     }
@@ -31,7 +35,7 @@ export async function loadLauncherConfig(): Promise<LauncherConfig> {
       };
     }
   } catch {
-    // ignore
+    // ignore storage errors
   }
   return DEFAULT_BROWSER_CONFIG;
 }
@@ -40,7 +44,9 @@ export async function saveLauncherConfig(cfg: LauncherConfig): Promise<LauncherC
   if (isTauriEnv()) {
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      return await invoke<LauncherConfig>('save_launcher_config', { newConfig: cfg });
+      return await invoke<LauncherConfig>('save_launcher_config', {
+        newConfig: { ...cfg, language: 'en' },
+      });
     } catch {
       // fall through
     }
@@ -101,14 +107,10 @@ export async function downloadGamePackage(
       fileType: game.file_type,
     });
   }
-  // Browser mode simulated download path
   return `${installDir}\\${game.id}\\${game.exe_filename}`;
 }
 
-export async function launchGameBinary(
-  game: Game,
-  exePath: string
-): Promise<number | null> {
+export async function launchGameBinary(game: Game, exePath: string): Promise<number | null> {
   if (isTauriEnv()) {
     const { invoke } = await import('@tauri-apps/api/core');
     return await invoke<number>('launch_game_exe', {
@@ -120,10 +122,7 @@ export async function launchGameBinary(
   return 12345;
 }
 
-export async function uninstallGameBinary(
-  installDir: string,
-  gameId: string
-): Promise<void> {
+export async function uninstallGameBinary(installDir: string, gameId: string): Promise<void> {
   if (isTauriEnv()) {
     const { invoke } = await import('@tauri-apps/api/core');
     await invoke('uninstall_game_exe', { installDir, gameId });

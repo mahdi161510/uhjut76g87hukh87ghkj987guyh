@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")"
+
 echo "======================================================="
-echo "   راه‌اندازی خودکار سرور VPS لانچر AriaPlay (آریاپلی)"
+echo "   Automatic AriaPlay VPS server setup"
 echo "======================================================="
 
 if [ ! -f ./server/.env ]; then
@@ -12,25 +14,25 @@ if [ ! -f ./server/.env ]; then
   sed -i "s|JWT_SECRET=.*|JWT_SECRET=${JWT_RAND}|g" ./server/.env
   sed -i "s|PUBLIC_URL=.*|PUBLIC_URL=http://${VPS_IP}:8080|g" ./server/.env
   sed -i "s|DEV_MODE=true|DEV_MODE=false|g" ./server/.env
-  echo "[✓] فایل تنظیمات ./server/.env ساخته شد (لطفاً مشخصات SMTP و پنل پیامک را داخل آن وارد کنید)."
+  echo "[OK] Created ./server/.env. Configure SMTP and SMS provider settings before going live."
 fi
 
 if ! command -v docker >/dev/null 2>&1; then
-  echo "[*] در حال نصب Docker روی VPS..."
+  echo "[*] Installing Docker on the VPS..."
   curl -fsSL https://get.docker.com | sh
 fi
 
 mkdir -p ./server/data/games ./server/data/covers
 
-echo "[*] ساخت و اجرای کانتینر سرور AriaPlay..."
+echo "[*] Building and starting the AriaPlay server container..."
 docker compose down 2>/dev/null || true
 docker compose up -d --build
 
 echo ""
 echo "======================================================="
-echo "  سرور AriaPlay با موفقیت روی VPS شما اجرا شد!"
-echo "  آدرس اتصال در نرم‌افزار لانچر:"
+echo "  AriaPlay server started successfully on your VPS!"
+echo "  Launcher server address:"
 echo "  http://$(curl -s --max-time 4 https://api.ipify.org || hostname -I | awk '{print $1}'):8080"
-echo "  نام کاربری مدیر: admin"
-echo "  رمز عبور مدیر: Admin1234! (حتماً داخل server/.env تغییر دهید!)"
+echo "  Default administrator username: admin"
+echo "  Default administrator password: Admin1234! (Change it in server/.env!)"
 echo "======================================================="

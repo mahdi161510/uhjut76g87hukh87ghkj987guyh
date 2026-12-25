@@ -145,17 +145,17 @@ function seedInitialData() {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0, ?, ?, ?)
     `);
 
-    insertUser.run(adminId, 'admin', 'admin@ariaplay.local', '09120000000', hashPassword('Admin1234!'), 'admin', '/logo.png', 'online', null, null, null, now, now, 0);
-    insertUser.run(playerId, 'sara_gamer', 'sara@ariaplay.local', '09121112233', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Sara', 'online', null, null, null, now, now, 0);
+    insertUser.run(adminId, 'admin', 'admin@ariaplay.local', '+15550190000', hashPassword('Admin1234!'), 'admin', '/logo.png', 'online', null, null, null, now, now, 0);
+    insertUser.run(playerId, 'sara_gamer', 'sara@ariaplay.local', '+15550191122', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Sara', 'online', null, null, null, now, now, 0);
 
     // Seed games first so bots can reference real game titles
     const seedGames = [
       {
         id: 'game-neon-drift',
         title: 'Neon Drift',
-        title_fa: 'نئون دریفت',
+        title_fa: 'Neon Drift',
         description: 'High-speed cyberpunk street racing across rain-soaked midnight highways with neon boosts, drift physics and free multiplayer lobbies.',
-        description_fa: 'مسابقه خیابانی سایبرپانک با سرعت سرسام‌آور در بزرگراه‌های بارانی، دریفت نئونی و حالت آنلاین کاملاً رایگان.',
+        description_fa: 'High-speed cyberpunk street racing across rain-soaked midnight highways with neon boosts and free multiplayer lobbies.',
         genre: 'Racing',
         developer: 'AriaPlay Labs',
         version: '1.2.0',
@@ -165,14 +165,14 @@ function seedInitialData() {
         featured: 1,
         rating: 4.9,
         downloads: 142,
-        tags: ['مسابقه‌ای', 'سایبرپانک', 'آنلاین', 'رایگان'],
+        tags: ['Racing', 'Cyberpunk', 'Multiplayer', 'Free'],
       },
       {
         id: 'game-shadow-realms',
         title: 'Shadow Realms',
-        title_fa: 'قلمروهای سایه',
+        title_fa: 'Shadow Realms',
         description: 'Dark fantasy action RPG in a forgotten kingdom of misty citadels, glowing rune blades, and epic boss battles.',
-        description_fa: 'بازی نقش‌آفرینی اکشن در سرزمینی تاریک و مه‌آلود با شمشیرهای رونیک درخشان و نبردهای حماسی.',
+        description_fa: 'Dark fantasy action RPG in a forgotten kingdom of misty citadels, glowing rune blades, and epic boss battles.',
         genre: 'RPG',
         developer: 'Obsidian Forge',
         version: '2.0.4',
@@ -182,14 +182,14 @@ function seedInitialData() {
         featured: 1,
         rating: 4.8,
         downloads: 98,
-        tags: ['اکشن', 'نقش‌آفرینی', 'فانتزی', 'رایگان'],
+        tags: ['Action', 'RPG', 'Fantasy', 'Free'],
       },
       {
         id: 'game-orbital-strike',
         title: 'Orbital Strike',
-        title_fa: 'حمله مداری',
+        title_fa: 'Orbital Strike',
         description: 'Tactical space dogfighter through colossal orbital stations above Earth with precision plasma combat.',
-        description_fa: 'نبرد فضایی تاکتیکی در ایستگاه‌های مداری بالای زمین با جنگنده‌های پرسرعت و نبرد پلاسمایی.',
+        description_fa: 'Tactical space dogfighter through colossal orbital stations above Earth with precision plasma combat.',
         genre: 'Action',
         developer: 'Nova Interactive',
         version: '1.5.1',
@@ -199,14 +199,14 @@ function seedInitialData() {
         featured: 1,
         rating: 4.7,
         downloads: 87,
-        tags: ['فضایی', 'شوتر', 'تاکتیکال', 'رایگان'],
+        tags: ['Sci-Fi', 'Shooter', 'Tactical', 'Free'],
       },
       {
         id: 'game-crimson-protocol',
         title: 'Crimson Protocol',
-        title_fa: 'پروتکل سرخ',
+        title_fa: 'Crimson Protocol',
         description: 'Atmospheric stealth espionage in a neon metropolis. Infiltrate high-security towers and outsmart AI guards.',
-        description_fa: 'مخفی‌کاری و جاسوسی هیجان‌انگیز در یک کلان‌شهر نئونی؛ نفوذ به برج‌های فوق امنیتی با گیم‌پلی روان.',
+        description_fa: 'Atmospheric stealth espionage in a neon metropolis. Infiltrate high-security towers and outsmart AI guards.',
         genre: 'Tactical',
         developer: 'Cipher Works',
         version: '1.0.8',
@@ -216,14 +216,14 @@ function seedInitialData() {
         featured: 0,
         rating: 4.8,
         downloads: 64,
-        tags: ['مخفی‌کاری', 'تاکتیکال', 'داستانی', 'رایگان'],
+        tags: ['Stealth', 'Tactical', 'Story-Rich', 'Free'],
       },
       {
         id: 'game-aether-valley',
         title: 'Aether Valley',
-        title_fa: 'دره اتر',
+        title_fa: 'Aether Valley',
         description: 'Cozy glowing exploration adventure across floating islands, ancient waterfalls, and twilight secrets.',
-        description_fa: 'ماجراجویی آرامش‌بخش و چشم‌نواز در جزیره‌های شناور، آبشارهای فیروزه‌ای و فانوس‌های درخشان.',
+        description_fa: 'Cozy glowing exploration adventure across floating islands, ancient waterfalls, and twilight secrets.',
         genre: 'Indie',
         developer: 'Lumen Studio',
         version: '1.3.2',
@@ -233,7 +233,7 @@ function seedInitialData() {
         featured: 0,
         rating: 4.9,
         downloads: 115,
-        tags: ['مستقل', 'ماجراجویی', 'آرامش‌بخش', 'رایگان'],
+        tags: ['Indie', 'Adventure', 'Cozy', 'Free'],
       },
     ];
 
@@ -259,10 +259,10 @@ function seedInitialData() {
 
     // Seed realistic online gamer friends!
     const minsAgo = (m: number) => new Date(Date.now() - m * 60000).toISOString();
-    insertUser.run(bot1Id, 'ArshiaPro', 'arshia@ariaplay.local', '09191112244', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Arshia', 'online', 'game-neon-drift', 'نئون دریفت', minsAgo(24), now, now, 1);
-    insertUser.run(bot2Id, 'NimaShadow', 'nima@ariaplay.local', '09192223355', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Nima', 'online', 'game-shadow-realms', 'قلمروهای سایه', minsAgo(51), now, now, 1);
-    insertUser.run(bot3Id, 'KianWolf', 'kian@ariaplay.local', '09193334466', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Kian', 'online', null, null, null, now, now, 1);
-    insertUser.run(bot4Id, 'SaraNova', 'saranova@ariaplay.local', '09194445577', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Nova', 'online', 'game-orbital-strike', 'حمله مداری', minsAgo(12), now, now, 1);
+    insertUser.run(bot1Id, 'ArshiaPro', 'arshia@ariaplay.local', '+15550192233', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Arshia', 'online', 'game-neon-drift', 'Neon Drift', minsAgo(24), now, now, 1);
+    insertUser.run(bot2Id, 'NimaShadow', 'nima@ariaplay.local', '+15550193344', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Nima', 'online', 'game-shadow-realms', 'Shadow Realms', minsAgo(51), now, now, 1);
+    insertUser.run(bot3Id, 'KianWolf', 'kian@ariaplay.local', '+15550194455', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Kian', 'online', null, null, null, now, now, 1);
+    insertUser.run(bot4Id, 'SaraNova', 'saranova@ariaplay.local', '+15550195566', hashPassword('Player1234!'), 'user', 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=Nova', 'online', 'game-orbital-strike', 'Orbital Strike', minsAgo(12), now, now, 1);
 
     // Pre-connect friends for both demo admin and demo player so Friends & Now Playing immediately shine!
     const insertFriend = db.prepare('INSERT INTO friendships (id, requester_id, addressee_id, status, created_at) VALUES (?, ?, ?, ?, ?)');
@@ -399,11 +399,11 @@ function readRawBody(req: http.IncomingMessage): Promise<Buffer> {
 
 // Periodically simulate subtle realistic activity on demo friends so "Now Playing" feels alive!
 const DEMO_ROTATION = [
-  { id: 'game-neon-drift', title: 'نئون دریفت' },
-  { id: 'game-shadow-realms', title: 'قلمروهای سایه' },
-  { id: 'game-orbital-strike', title: 'حمله مداری' },
-  { id: 'game-crimson-protocol', title: 'پروتکل سرخ' },
-  { id: 'game-aether-valley', title: 'دره اتر' },
+  { id: 'game-neon-drift', title: 'Neon Drift' },
+  { id: 'game-shadow-realms', title: 'Shadow Realms' },
+  { id: 'game-orbital-strike', title: 'Orbital Strike' },
+  { id: 'game-crimson-protocol', title: 'Crimson Protocol' },
+  { id: 'game-aether-valley', title: 'Aether Valley' },
 ];
 let botStep = 0;
 setInterval(() => {
@@ -480,22 +480,22 @@ const server = http.createServer(async (req, res) => {
       const target = String(body.target || '').trim();
       const purpose = String(body.purpose || 'register').trim();
 
-      if (!target) return sendJson(res, 400, { error: 'ایمیل یا شماره موبایل را وارد کنید' });
+      if (!target) return sendJson(res, 400, { error: 'Please enter an email address or phone number.' });
       if (channel !== 'email' && channel !== 'phone') {
-        return sendJson(res, 400, { error: 'کانال نامعتبر است (email یا phone)' });
+        return sendJson(res, 400, { error: "Invalid OTP channel. Expected 'email' or 'phone'." });
       }
       if (channel === 'email' && !target.includes('@')) {
-        return sendJson(res, 400, { error: 'فرمت ایمیل صحیح نیست' });
+        return sendJson(res, 400, { error: 'Please enter a valid email address.' });
       }
       if (channel === 'phone' && target.replace(/\D/g, '').length < 8) {
-        return sendJson(res, 400, { error: 'شماره تلفن معتبر وارد کنید (مثلاً 09123456789)' });
+        return sendJson(res, 400, { error: 'Please enter a valid phone number.' });
       }
 
       if (purpose === 'register') {
         const col = channel === 'email' ? 'email' : 'phone';
         const exists = db.prepare(`SELECT id FROM users WHERE ${col} = ?`).get(target);
         if (exists) {
-          return sendJson(res, 409, { error: 'این ایمیل یا شماره تلفن قبلاً ثبت شده است' });
+          return sendJson(res, 409, { error: 'This email address or phone number is already registered.' });
         }
       }
 
@@ -510,8 +510,8 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         message:
           channel === 'email'
-            ? `کد تایید ایمیل برای ${target} صادر شد`
-            : `کد تایید پیامک برای ${target} ارسال شد`,
+            ? `Verification code sent to ${target}`
+            : `SMS verification code sent to ${target}`,
         expires_in_secs: 300,
         dev_otp: code,
       });
@@ -527,19 +527,19 @@ const server = http.createServer(async (req, res) => {
       const emailCode = String(body.email_code || '').trim();
       const phoneCode = String(body.phone_code || '').trim();
 
-      if (username.length < 3) return sendJson(res, 400, { error: 'نام کاربری باید حداقل ۳ کاراکتر باشد' });
-      if (password.length < 6) return sendJson(res, 400, { error: 'رمز عبور باید حداقل ۶ کاراکتر باشد' });
+      if (username.length < 3) return sendJson(res, 400, { error: 'Username must be at least 3 characters long.' });
+      if (password.length < 6) return sendJson(res, 400, { error: 'Password must be at least 6 characters long.' });
 
       const now = Date.now();
       const eOtp = db.prepare(
         'SELECT id FROM otp_codes WHERE channel = ? AND target = ? AND code = ? AND purpose = ? AND used = 0 AND expires_at >= ? ORDER BY id DESC LIMIT 1'
       ).get('email', email, emailCode, 'register', now) as any;
-      if (!eOtp) return sendJson(res, 400, { error: 'کد تایید ایمیل نامعتبر یا منقضی شده است' });
+      if (!eOtp) return sendJson(res, 400, { error: 'Email verification code is invalid or expired.' });
 
       const pOtp = db.prepare(
         'SELECT id FROM otp_codes WHERE channel = ? AND target = ? AND code = ? AND purpose = ? AND used = 0 AND expires_at >= ? ORDER BY id DESC LIMIT 1'
       ).get('phone', phone, phoneCode, 'register', now) as any;
-      if (!pOtp) return sendJson(res, 400, { error: 'کد تایید پیامک نامعتبر یا منقضی شده است' });
+      if (!pOtp) return sendJson(res, 400, { error: 'SMS verification code is invalid or expired.' });
 
       db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(eOtp.id);
       db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(pOtp.id);
@@ -553,7 +553,7 @@ const server = http.createServer(async (req, res) => {
           VALUES (?, ?, ?, ?, ?, 'user', ?, 'online', 1, 1, 0, ?, ?, 0)
         `).run(id, username, email, phone, hashPassword(password), avatar, iso, iso);
       } catch {
-        return sendJson(res, 409, { error: 'نام کاربری، ایمیل یا شماره تکراری است' });
+        return sendJson(res, 409, { error: 'Username, email, or phone number is already registered.' });
       }
 
       const token = signJwt({ sub: id, username, role: 'user' });
@@ -572,10 +572,10 @@ const server = http.createServer(async (req, res) => {
       ).get(identifier, identifier, identifier) as any;
 
       if (!row || !verifyPassword(password, row.password_hash)) {
-        return sendJson(res, 401, { error: 'نام کاربری یا رمز عبور اشتباه است' });
+        return sendJson(res, 401, { error: 'Invalid username or password.' });
       }
       if (row.banned) {
-        return sendJson(res, 403, { error: 'حساب کاربری شما مسدود شده است' });
+        return sendJson(res, 403, { error: 'Your account has been suspended by an administrator.' });
       }
 
       const iso = new Date().toISOString();
@@ -604,31 +604,31 @@ const server = http.createServer(async (req, res) => {
       const code = String(body.code || '').trim();
       const newPassword = String(body.new_password || '');
 
-      if (newPassword.length < 6) return sendJson(res, 400, { error: 'رمز جدید باید حداقل ۶ کاراکتر باشد' });
+      if (newPassword.length < 6) return sendJson(res, 400, { error: 'New password must be at least 6 characters long.' });
       const now = Date.now();
       const otp = db.prepare(
         'SELECT id FROM otp_codes WHERE channel = ? AND target = ? AND code = ? AND purpose = ? AND used = 0 AND expires_at >= ? ORDER BY id DESC LIMIT 1'
       ).get(channel, target, code, 'reset', now) as any;
-      if (!otp) return sendJson(res, 400, { error: 'کد تایید نامعتبر یا منقضی شده است' });
+      if (!otp) return sendJson(res, 400, { error: 'Verification code is invalid or expired.' });
 
       db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(otp.id);
       const col = channel === 'email' ? 'email' : 'phone';
       const resUpd = db.prepare(`UPDATE users SET password_hash = ? WHERE ${col} = ?`).run(hashPassword(newPassword), target);
-      if (resUpd.changes === 0) return sendJson(res, 404, { error: 'کاربری با این مشخصات یافت نشد' });
-      return sendJson(res, 200, { ok: true, message: 'رمز عبور با موفقیت تغییر کرد' });
+      if (resUpd.changes === 0) return sendJson(res, 404, { error: 'No user found matching those details.' });
+      return sendJson(res, 200, { ok: true, message: 'Password updated successfully.' });
     }
 
     // Me
     if (req.method === 'GET' && pathname === '/api/auth/me') {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'نشست منقضی شده است' });
+      if (!user) return sendJson(res, 401, { error: 'Session expired. Please sign in again.' });
       return sendJson(res, 200, user);
     }
 
     // Update status
     if (req.method === 'PUT' && pathname === '/api/presence/status') {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       const body = await readJsonBody(req);
       const status = ['online', 'away', 'busy', 'offline'].includes(body.status) ? body.status : 'online';
       db.prepare('UPDATE users SET status = ?, last_seen = ? WHERE id = ?').run(status, new Date().toISOString(), user.id);
@@ -650,7 +650,7 @@ const server = http.createServer(async (req, res) => {
     // Update currently playing game!
     if (req.method === 'PUT' && pathname === '/api/presence/playing') {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       const body = await readJsonBody(req);
       const gameId = body.game_id || null;
       const gameTitle = body.game_title || null;
@@ -684,7 +684,7 @@ const server = http.createServer(async (req, res) => {
       const gameId = decodeURIComponent(dlMatch[1]);
       const row = db.prepare('SELECT * FROM games WHERE id = ?').get(gameId) as any;
       if (!row || !row.file_path || !fs.existsSync(row.file_path)) {
-        return sendJson(res, 404, { error: 'فایل EXE این بازی هنوز آپلود نشده است' });
+        return sendJson(res, 404, { error: 'Executable package has not been uploaded for this game yet.' });
       }
       db.prepare('UPDATE games SET download_count = download_count + 1 WHERE id = ?').run(gameId);
       const data = fs.readFileSync(row.file_path);
@@ -701,7 +701,7 @@ const server = http.createServer(async (req, res) => {
     // Friends list
     if (req.method === 'GET' && pathname === '/api/friends') {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
 
       // Auto-add demo gamer friends to newly registered users so they can immediately see live presence!
       const count = (db.prepare('SELECT COUNT(*) as c FROM friendships WHERE requester_id = ? OR addressee_id = ?').get(user.id, user.id) as any).c;
@@ -739,28 +739,28 @@ const server = http.createServer(async (req, res) => {
     // Send friend request
     if (req.method === 'POST' && pathname === '/api/friends/request') {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       const body = await readJsonBody(req);
       const target = String(body.target || '').trim();
-      if (!target) return sendJson(res, 400, { error: 'نام کاربری یا ایمیل دوست را وارد کنید' });
+      if (!target) return sendJson(res, 400, { error: "Please enter a friend's username or email." });
 
       const targetRow = db.prepare(
         'SELECT * FROM users WHERE username = ? OR email = ? OR phone = ? OR id = ? LIMIT 1'
       ).get(target, target, target, target) as any;
-      if (!targetRow) return sendJson(res, 404, { error: 'کاربری با این مشخصات پیدا نشد (مثلاً: ArshiaPro, NimaShadow, KianWolf, sara_gamer)' });
-      if (targetRow.id === user.id) return sendJson(res, 400, { error: 'نمی‌توانید خودتان را اضافه کنید!' });
+      if (!targetRow) return sendJson(res, 404, { error: 'No player found. Try: ArshiaPro, NimaShadow, KianWolf, or sara_gamer.' });
+      if (targetRow.id === user.id) return sendJson(res, 400, { error: 'You cannot add yourself as a friend.' });
 
       const existing = db.prepare(
         'SELECT * FROM friendships WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)'
       ).get(user.id, targetRow.id, targetRow.id, user.id) as any;
 
       if (existing) {
-        if (existing.status === 'accepted') return sendJson(res, 409, { error: 'این کاربر هم‌اکنون در لیست دوستان شماست' });
+        if (existing.status === 'accepted') return sendJson(res, 409, { error: 'This player is already in your friends list.' });
         if (existing.requester_id !== user.id) {
           db.prepare('UPDATE friendships SET status = ? WHERE id = ?').run('accepted', existing.id);
-          return sendJson(res, 200, { ok: true, message: `${targetRow.username} به لیست دوستان اضافه شد!` });
+          return sendJson(res, 200, { ok: true, message: `${targetRow.username} added to your friends list!` });
         }
-        return sendJson(res, 409, { error: 'درخواست دوستی قبلاً ارسال شده است' });
+        return sendJson(res, 409, { error: 'Friend request already sent.' });
       }
 
       const fid = `fr-${crypto.randomUUID().slice(0, 8)}`;
@@ -782,8 +782,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         message: targetRow.is_bot
-          ? `${targetRow.username} به لیست دوستان شما اضافه شد!`
-          : `درخواست دوستی برای ${targetRow.username} ارسال شد`,
+          ? `${targetRow.username} added to your friends list!`
+          : `Friend request sent to ${targetRow.username}.`,
       });
     }
 
@@ -791,11 +791,11 @@ const server = http.createServer(async (req, res) => {
     const acceptMatch = pathname.match(/^\/api\/friends\/([^/]+)\/accept$/);
     if (req.method === 'POST' && acceptMatch) {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       const fid = decodeURIComponent(acceptMatch[1]);
       const resUpd = db.prepare('UPDATE friendships SET status = ? WHERE id = ? AND (addressee_id = ? OR requester_id = ?)')
         .run('accepted', fid, user.id, user.id);
-      if (resUpd.changes === 0) return sendJson(res, 404, { error: 'درخواست یافت نشد' });
+      if (resUpd.changes === 0) return sendJson(res, 404, { error: 'Friend request not found.' });
       return sendJson(res, 200, { ok: true });
     }
 
@@ -803,7 +803,7 @@ const server = http.createServer(async (req, res) => {
     const delFrMatch = pathname.match(/^\/api\/friends\/([^/]+)$/);
     if (req.method === 'DELETE' && delFrMatch) {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       const fid = decodeURIComponent(delFrMatch[1]);
       db.prepare('DELETE FROM friendships WHERE id = ? AND (requester_id = ? OR addressee_id = ?)').run(fid, user.id, user.id);
       return sendJson(res, 200, { ok: true });
@@ -812,7 +812,7 @@ const server = http.createServer(async (req, res) => {
     // Invite friend to game
     if (req.method === 'POST' && pathname === '/api/friends/invite') {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       const body = await readJsonBody(req);
       const friendId = String(body.friend_id || '');
       const gameTitle = String(body.game_title || 'Game');
@@ -839,7 +839,7 @@ const server = http.createServer(async (req, res) => {
               from_user_id: friendId,
               from_username: getUserById(friendId)?.username || 'Friend',
               game_id: body.game_id,
-              game_title: `${gameTitle} (قبول کرد، دارم میام!)`,
+              game_title: `${gameTitle} (Accepted invite!)`,
             });
             for (const ws of mySockets) {
               if (ws.readyState === WebSocket.OPEN) ws.send(reply);
@@ -847,15 +847,15 @@ const server = http.createServer(async (req, res) => {
           }
         }, 1200);
       }
-      return sendJson(res, 200, { ok: true, message: 'دعوت بازی ارسال شد' });
+      return sendJson(res, 200, { ok: true, message: 'Game invite sent.' });
     }
 
     // ==================== ADMIN ONLY ENDPOINTS ====================
     if (pathname.startsWith('/api/admin/')) {
       const user = getAuthUser(req);
-      if (!user) return sendJson(res, 401, { error: 'احراز هویت لازم است' });
+      if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
       if (user.role !== 'admin') {
-        return sendJson(res, 403, { error: 'فقط مدیر سیستم دسترسی به پنل مدیریت دارد' });
+        return sendJson(res, 403, { error: 'Administrator privileges required.' });
       }
 
       if (req.method === 'GET' && pathname === '/api/admin/stats') {
@@ -883,7 +883,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && pathname === '/api/admin/games') {
         const body = await readJsonBody(req);
         const title = String(body.title || '').trim();
-        if (!title) return sendJson(res, 400, { error: 'عنوان بازی الزامی است' });
+        if (!title) return sendJson(res, 400, { error: 'Game title is required.' });
         const id = `game-${crypto.randomUUID().slice(0, 8)}`;
         const iso = new Date().toISOString();
         const titleFa = String(body.title_fa || title).trim();
@@ -895,7 +895,7 @@ const server = http.createServer(async (req, res) => {
         const exeFilename = String(body.exe_filename || `${title.replace(/[^a-zA-Z0-9]/g, '') || 'Game'}.exe`).trim();
         const coverUrl = String(body.cover_url || '/covers/neon-drift.jpg').trim();
         const featured = body.featured ? 1 : 0;
-        const tags = Array.isArray(body.tags) ? body.tags : [genre, 'رایگان'];
+        const tags = Array.isArray(body.tags) ? body.tags : [genre, 'Free'];
 
         db.prepare(`
           INSERT INTO games (id, title, title_fa, description, description_fa, genre, developer, version, exe_filename, cover_url, file_path, file_size_bytes, file_type, is_free, featured, rating, download_count, tags_json, created_at)
@@ -962,7 +962,7 @@ const server = http.createServer(async (req, res) => {
 
         const ext = origFilename.split('.').pop()?.toLowerCase() || 'exe';
         if (!['exe', 'zip', 'msi'].includes(ext)) {
-          return sendJson(res, 400, { error: 'فقط فایل‌های .exe یا .zip مجاز هستند' });
+          return sendJson(res, 400, { error: 'Only .exe, .zip, or .msi packages are allowed.' });
         }
         const dest = path.join(UPLOADS_DIR, `${gameId}.${ext}`);
         fs.writeFileSync(dest, fileBytes);
@@ -978,7 +978,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && sampleMatch) {
         const gameId = decodeURIComponent(sampleMatch[1]);
         const gameRow = db.prepare('SELECT * FROM games WHERE id = ?').get(gameId) as any;
-        if (!gameRow) return sendJson(res, 404, { error: 'بازی یافت نشد' });
+        if (!gameRow) return sendJson(res, 404, { error: 'Game not found.' });
         const dest = path.join(UPLOADS_DIR, `${gameId}.exe`);
         const buf = createSampleExeBuffer(`${gameRow.title} v${gameRow.version}`);
         fs.writeFileSync(dest, buf);
@@ -992,7 +992,7 @@ const server = http.createServer(async (req, res) => {
       const roleMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/role$/);
       if (req.method === 'PUT' && roleMatch) {
         const targetId = decodeURIComponent(roleMatch[1]);
-        if (targetId === user.id) return sendJson(res, 400, { error: 'نمی‌توانید نقش خودتان را تغییر دهید' });
+        if (targetId === user.id) return sendJson(res, 400, { error: 'You cannot change your own administrator role.' });
         const body = await readJsonBody(req);
         const role = body.role === 'admin' ? 'admin' : 'user';
         db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, targetId);
@@ -1000,7 +1000,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (SERVE_CLIENT && req.method === 'GET' && !pathname.startsWith('/api/') && !pathname.startsWith('/ws')) {
+    if (SERVE_CLIENT && (req.method === 'GET' || req.method === 'HEAD') && !pathname.startsWith('/api/') && !pathname.startsWith('/ws')) {
       const mimeTypes: Record<string, string> = {
         '.html': 'text/html; charset=utf-8',
         '.js': 'application/javascript; charset=utf-8',

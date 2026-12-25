@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { X, Server, FolderOpen, Wifi, CheckCircle2, AlertCircle, Save } from 'lucide-react';
-import { Language, LauncherConfig, ServerInfo } from '../types';
-import { t } from '../i18n';
+import { LauncherConfig, ServerInfo } from '../types';
 import { isTauriEnv } from '../lib/tauriBridge';
 
 interface SettingsModalProps {
-  lang: Language;
   config: LauncherConfig;
   serverInfo: ServerInfo | null;
   onClose: () => void;
@@ -13,13 +11,11 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
-  lang,
   config,
   serverInfo,
   onClose,
   onSave,
 }) => {
-  const tr = t(lang);
   const [serverUrl, setServerUrl] = useState(config.server_url);
   const [installDir, setInstallDir] = useState(config.install_dir);
   const [testing, setTesting] = useState(false);
@@ -38,18 +34,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const data = await res.json();
       setTestResult({
         ok: true,
-        text:
-          lang === 'fa'
-            ? `اتصال موفق (${ms}ms) — نسخه ${data.version} · ${data.online_users} آنلاین`
-            : `Connected (${ms}ms) — v${data.version} · ${data.online_users} online`,
+        text: `Connected (${ms}ms) — Server v${data.version} · ${data.online_users} players online`,
       });
     } catch (err: any) {
       setTestResult({
         ok: false,
-        text:
-          lang === 'fa'
-            ? `خطا در اتصال به VPS: ${err.message}`
-            : `Failed to reach VPS: ${err.message}`,
+        text: `Unable to reach VPS: ${err.message}`,
       });
     } finally {
       setTesting(false);
@@ -72,12 +62,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-extrabold text-white flex items-center gap-2">
             <Server className="w-5 h-5 text-cyan-400" />
-            <span>{tr.settings}</span>
+            <span>Launcher & VPS Settings</span>
           </h3>
           <button
             onClick={onClose}
@@ -89,8 +79,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              {tr.serverUrlLabel}
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              VPS Server URL
             </label>
             <div className="flex gap-2">
               <input
@@ -98,8 +88,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 required
                 value={serverUrl}
                 onChange={(e) => setServerUrl(e.target.value)}
-                placeholder="https://my-vps-domain.com or http://1.2.3.4:8080"
-                dir="ltr"
+                placeholder="http://YOUR_VPS_IP:8080 or https://play.yourdomain.com"
                 className="flex-1 bg-slate-950/80 border border-white/10 focus:border-cyan-400/60 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none"
               />
               <button
@@ -109,7 +98,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 flex items-center gap-1.5 shrink-0 transition"
               >
                 <Wifi className="w-3.5 h-3.5" />
-                <span>{testing ? '...' : tr.testConnection}</span>
+                <span>{testing ? 'Testing...' : 'Test'}</span>
               </button>
             </div>
             {testResult && (
@@ -131,51 +120,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              {tr.installDirLabel}
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Local Install Directory
             </label>
             <div className="relative">
-              <FolderOpen className="w-4 h-4 text-slate-500 absolute top-1/2 -translate-y-1/2 start-3.5" />
+              <FolderOpen className="w-4 h-4 text-slate-500 absolute top-1/2 -translate-y-1/2 left-3.5" />
               <input
                 type="text"
                 required
                 value={installDir}
                 onChange={(e) => setInstallDir(e.target.value)}
-                dir="ltr"
-                className="w-full bg-slate-950/80 border border-white/10 focus:border-cyan-400/60 rounded-xl py-2.5 ps-10 pe-3 text-xs text-white outline-none"
+                className="w-full bg-slate-950/80 border border-white/10 focus:border-cyan-400/60 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none"
               />
             </div>
           </div>
 
-          {/* Server OTP status */}
           {serverInfo && (
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] text-xs space-y-1.5 text-slate-300">
-              <div className="font-bold text-slate-200">
-                {lang === 'fa' ? 'وضعیت سرویس‌های سرور VPS:' : 'VPS OTP Services:'}
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-2 text-slate-300">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                VPS Backend Status
               </div>
               <div className="flex justify-between">
-                <span>{lang === 'fa' ? 'ارسال ایمیل (SMTP)' : 'Email OTP (SMTP)'}</span>
-                <span className={serverInfo.smtp_enabled ? 'text-emerald-300 font-semibold' : 'text-amber-300'}>
-                  {serverInfo.smtp_enabled
-                    ? lang === 'fa'
-                      ? 'فعال'
-                      : 'Active'
-                    : lang === 'fa'
-                    ? 'حالت تست (Dev Mode)'
-                    : 'Dev Test Mode'}
+                <span>Email OTP (SMTP)</span>
+                <span className={serverInfo.smtp_enabled ? 'text-emerald-300 font-semibold' : 'text-amber-300 font-semibold'}>
+                  {serverInfo.smtp_enabled ? 'Active' : 'Development Test Mode'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>{lang === 'fa' ? 'ارسال پیامک (SMS OTP)' : 'Phone SMS OTP'}</span>
-                <span className="text-cyan-300 font-semibold" dir="ltr">
-                  {serverInfo.sms_provider}
-                </span>
+                <span>SMS OTP Gateway</span>
+                <span className="text-cyan-300 font-semibold">{serverInfo.sms_provider}</span>
               </div>
               {!isTauriEnv() && (
-                <div className="text-[11px] text-slate-400 pt-1 border-t border-white/[0.06]">
-                  {lang === 'fa'
-                    ? 'نکته: در نسخه دسکتاپ ویندوز (.exe) آدرس VPS شما به صورت دائمی ذخیره می‌شود.'
-                    : 'In the Windows Tauri .exe app, your VPS URL is saved permanently on disk.'}
+                <div className="text-[11px] text-slate-400 pt-2 border-t border-white/[0.06]">
+                  In the compiled Windows Tauri .exe build, your VPS endpoint URL is saved permanently to local app config.
                 </div>
               )}
             </div>
@@ -187,7 +164,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-slate-300"
             >
-              {tr.close}
+              Cancel
             </button>
             <button
               type="submit"
@@ -195,7 +172,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-indigo-500 text-white shadow-glow flex items-center gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
-              <span>{tr.saveSettings}</span>
+              <span>Save Changes</span>
             </button>
           </div>
         </form>

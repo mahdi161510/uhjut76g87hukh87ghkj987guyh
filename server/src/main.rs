@@ -8,7 +8,7 @@ mod ws;
 
 use axum::{
     routing::{delete, get, post, put},
-    Router,
+    Json, Router,
 };
 use chrono::Utc;
 use rusqlite::params;
@@ -56,6 +56,17 @@ async fn main() -> anyhow::Result<()> {
         .allow_headers(Any);
 
     let app = Router::new()
+        .route(
+            "/",
+            get(|| async {
+                Json(serde_json::json!({
+                    "service": "AriaPlay VPS Server",
+                    "version": "0.1.0",
+                    "status": "online",
+                    "health": "/api/info"
+                }))
+            }),
+        )
         .route("/api/info", get(routes::server_info))
         .route("/api/auth/send-otp", post(routes::send_otp))
         .route("/api/auth/register", post(routes::register))
@@ -125,9 +136,9 @@ fn bootstrap_seed(db: &Database, config: &Config) -> anyhow::Result<()> {
             (
                 Uuid::new_v4().to_string(),
                 "Neon Drift",
-                "نئون دریفت",
+                "Neon Drift",
                 "High-speed cyberpunk street racing across rain-soaked midnight highways with neon boosts and drifting physics.",
-                "مسابقه خیابانی سایبرپانک با سرعت بالا، دریفت نئونی و جاده‌های بارانی آینده.",
+                "High-speed cyberpunk street racing across rain-soaked midnight highways with neon boosts and drift physics.",
                 "Racing",
                 "AriaPlay Labs",
                 "1.2.0",
@@ -135,14 +146,14 @@ fn bootstrap_seed(db: &Database, config: &Config) -> anyhow::Result<()> {
                 "/covers/neon-drift.jpg",
                 1,
                 4.9_f64,
-                r#"["مسابقه‌ای","سایبرپانک","آنلاین","رایگان"]"#,
+                r#"["Racing","Cyberpunk","Multiplayer","Free"]"#,
             ),
             (
                 Uuid::new_v4().to_string(),
                 "Shadow Realms",
-                "قلمروهای سایه",
+                "Shadow Realms",
                 "Dark fantasy action RPG in a forgotten kingdom of misty citadels, ancient rune blades, and epic boss battles.",
-                "نقش‌آفرینی اکشن در قلمرویی تاریک با قلعه‌های رازآلود، شمشیرهای رونیک و نبردهای حماسی.",
+                "Dark fantasy action RPG in a forgotten kingdom of misty citadels, glowing rune blades, and epic boss battles.",
                 "RPG",
                 "Obsidian Forge",
                 "2.0.4",
@@ -150,14 +161,14 @@ fn bootstrap_seed(db: &Database, config: &Config) -> anyhow::Result<()> {
                 "/covers/shadow-realms.jpg",
                 1,
                 4.8_f64,
-                r#"["اکشن","نقش‌آفرینی","فانتزی","رایگان"]"#,
+                r#"["Action","RPG","Fantasy","Free"]"#,
             ),
             (
                 Uuid::new_v4().to_string(),
                 "Orbital Strike",
-                "حمله مداری",
+                "Orbital Strike",
                 "Tactical space dogfighter through colossal orbital stations above Earth with precision plasma combat.",
-                "نبرد فضایی تاکتیکی در ایستگاه‌های مداری بالای زمین با جنگنده‌های سریع و نبرد پلاسمایی.",
+                "Tactical space dogfighter through colossal orbital stations above Earth with precision plasma combat.",
                 "Action",
                 "Nova Interactive",
                 "1.5.1",
@@ -165,14 +176,14 @@ fn bootstrap_seed(db: &Database, config: &Config) -> anyhow::Result<()> {
                 "/covers/orbital-strike.jpg",
                 1,
                 4.7_f64,
-                r#"["فضایی","شوتر","تاکتیکال","رایگان"]"#,
+                r#"["Sci-Fi","Shooter","Tactical","Free"]"#,
             ),
             (
                 Uuid::new_v4().to_string(),
                 "Crimson Protocol",
-                "پروتکل سرخ",
+                "Crimson Protocol",
                 "Atmospheric stealth espionage in a neon metropolis. Infiltrate high-security towers and outsmart AI guards.",
-                "مخفی‌کاری و جاسوسی در شهری نئونی؛ نفوذ به برج‌های فوق امنیتی و عبور از نگهبان‌های هوشمند.",
+                "Atmospheric stealth espionage in a neon metropolis. Infiltrate high-security towers and outsmart AI guards.",
                 "Tactical",
                 "Cipher Works",
                 "1.0.8",
@@ -180,14 +191,14 @@ fn bootstrap_seed(db: &Database, config: &Config) -> anyhow::Result<()> {
                 "/covers/crimson-protocol.jpg",
                 0,
                 4.8_f64,
-                r#"["مخفی‌کاری","تاکتیکال","داستانی","رایگان"]"#,
+                r#"["Stealth","Tactical","Story-Rich","Free"]"#,
             ),
             (
                 Uuid::new_v4().to_string(),
                 "Aether Valley",
-                "دره اتر",
+                "Aether Valley",
                 "Cozy glowing exploration adventure across floating islands, ancient waterfalls, and twilight secrets.",
-                "ماجراجویی آرام و دیدنی میان جزیره‌های شناور، آبشارهای فیروزه‌ای و فانوس‌های درخشان.",
+                "Cozy glowing exploration adventure across floating islands, ancient waterfalls, and twilight secrets.",
                 "Indie",
                 "Lumen Studio",
                 "1.3.2",
@@ -195,7 +206,7 @@ fn bootstrap_seed(db: &Database, config: &Config) -> anyhow::Result<()> {
                 "/covers/aether-valley.jpg",
                 0,
                 4.9_f64,
-                r#"["مستقل","ماجراجویی","آرامش‌بخش","رایگان"]"#,
+                r#"["Indie","Adventure","Cozy","Free"]"#,
             ),
         ];
 
