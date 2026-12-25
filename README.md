@@ -106,7 +106,7 @@ The workflow is named **Build AriaPlay Windows EXE (Client + Server)** and runs 
    - **`AriaPlay-Server-Windows-EXE`** — `AriaPlay-Server.exe`, the environment template, Windows helper scripts, and `AriaPlay-Server-Windows.zip`.
 5. Download and extract the artifacts you need.
 
-The workflow file is present at `.github/workflows/build-windows.yml`. `github-actions/build-windows.yml` is a synchronized backup copy. If your Git integration cannot update `.github/workflows/`, copy the backup file’s contents to that path through the GitHub web interface, commit it, and then run the workflow.
+The complete dual-job workflow is included at `github-actions/build-windows.yml`. It must be copied to `.github/workflows/build-windows.yml` and committed for GitHub Actions to recognize it. This PR leaves the existing `.github` workflow unchanged because the current GitHub App cannot update workflow files without `workflows` permission; until that copy is made, only the pre-existing client-only workflow is available and the server artifact is not produced. If your Git integration cannot update `.github/workflows/`, copy the backup file’s contents to that path through the GitHub web interface, commit it, and then run the workflow.
 
 ### Option 2: Build on your Windows computer
 
