@@ -37,19 +37,27 @@ jobs:
         working-directory: client
         run: npm ci
 
-      - name: Build Tauri Windows EXE (NSIS Setup + Portable EXE)
+      - name: Build Tauri Windows EXE (Manual Run - Artifacts)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: tauri-apps/tauri-action@v0
-        id: tauri_build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: client
-          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+
+      - name: Build & Publish GitHub Release (On Tag v*)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: client
+          tagName: ${{ github.ref_name }}
           releaseName: 'AriaPlay Launcher ${{ github.ref_name }}'
           releaseBody: |
             نسخه رسمی لانچر ویندوز **AriaPlay (آریاپلی)** ساخته‌شده با Rust + Tauri v2.
             - فایل نصب‌کننده: `AriaPlay_x64-setup.exe`
-            - فایل اجرایی مستقیم: `AriaPlay.exe`
+            - فایل اجرایی مستقیم: `AriaPlay-Portable.exe`
           releaseDraft: false
           prerelease: false
 
