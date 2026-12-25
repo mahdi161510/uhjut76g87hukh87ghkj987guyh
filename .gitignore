@@ -1,0 +1,13 @@
+node_modules/
+client/dist/
+client/src-tauri/target/
+server/target/
+server/.env
+server/data/
+preview-server/node_modules/
+preview-server/data/
+preview-server/preview-server/
+**/ariaplay-preview.db*
+dist-windows/
+.DS_Store
+*.log

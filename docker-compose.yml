@@ -1,0 +1,13 @@
+services:
+  ariaplay-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: ariaplay-vps-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./server/.env
+    volumes:
+      - ./server/data:/opt/ariaplay/data
